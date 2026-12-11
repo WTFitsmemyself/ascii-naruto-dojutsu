@@ -22,7 +22,7 @@
     font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
     --accent: #ff243c;
     --accent-glow: rgba(255, 36, 60, 0.85);
-    --accent-wash: rgba(255, 36, 60, 0.12);
+    --accent-wash: rgba(255, 36, 60, 0.14);
   }
 
   #gl {
@@ -50,19 +50,22 @@
   }
 
   body.clean-mode .ed-bottom,
+  body.clean-mode .ed-wp-link,
+  body.clean-mode .ed-pill,
   body.clean-mode .ed-tick,
   body.clean-mode .ed-ctrl-btn {
     pointer-events: none !important;
   }
 
-  body.wallpaper-mode .ui-layer {
+  body.wallpaper-mode .ui-layer,
+  body.wallpaper-mode .ed-show-ui {
     display: none !important;
   }
 
   .ed-top-idx {
     position: fixed;
-    top: clamp(18px, 3.2vh, 36px);
-    left: clamp(20px, 4vw, 48px);
+    top: clamp(16px, 3vh, 34px);
+    left: clamp(18px, 4vw, 48px);
     font-family: "JetBrains Mono", monospace;
     font-size: 12px;
     font-weight: 500;
@@ -71,18 +74,76 @@
     opacity: 0.45;
   }
 
+  .ed-wp-link {
+    position: fixed;
+    top: clamp(14px, 2.8vh, 32px);
+    right: clamp(18px, 4vw, 48px);
+    pointer-events: auto;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #94a3b8;
+    padding: 6px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(8, 10, 16, 0.55);
+    backdrop-filter: blur(8px);
+    transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+  }
+
+  .ed-wp-link:hover {
+    color: #f8fafc;
+    border-color: var(--accent);
+    background: var(--accent-wash);
+  }
+
+  .ed-show-ui {
+    position: fixed;
+    top: clamp(14px, 2.8vh, 32px);
+    right: clamp(18px, 4vw, 48px);
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #cbd5e1;
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(8, 10, 16, 0.72);
+    cursor: pointer;
+    transition: opacity 220ms ease, color 140ms ease, border-color 140ms ease;
+  }
+
+  body.clean-mode.clean-peek .ed-show-ui {
+    opacity: 0.68;
+    pointer-events: auto;
+  }
+
+  body.clean-mode.clean-peek .ed-show-ui:hover {
+    opacity: 1;
+    color: #f8fafc;
+    border-color: var(--accent);
+  }
+
   .ed-bottom {
     position: fixed;
-    bottom: clamp(18px, 3.2vh, 32px);
+    bottom: clamp(14px, 2.6vh, 28px);
     left: 50%;
     transform: translateX(-50%);
-    width: min(720px, calc(100vw - 40px));
+    width: min(880px, calc(100vw - 32px));
     pointer-events: auto;
   }
 
   .ed-stage {
     position: relative;
-    height: clamp(80px, 10.5vh, 100px);
+    height: clamp(74px, 9.5vh, 96px);
     overflow: hidden;
     pointer-events: none;
   }
@@ -116,7 +177,7 @@
   }
 
   .ed-title-row {
-    margin-top: 6px;
+    margin-top: 5px;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -129,7 +190,7 @@
     flex: 1;
     min-width: 0;
     font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: clamp(20px, 3.4vw, 32px);
+    font-size: clamp(20px, 3.2vw, 31px);
     font-weight: 800;
     letter-spacing: -0.035em;
     color: #f8fafc;
@@ -141,7 +202,7 @@
 
   .ed-kanji {
     font-family: "Noto Sans JP", sans-serif;
-    font-size: clamp(22px, 3.6vw, 34px);
+    font-size: clamp(21px, 3.4vw, 33px);
     font-weight: 700;
     line-height: 1.0;
     letter-spacing: 0.04em;
@@ -154,9 +215,9 @@
   }
 
   .ed-sub {
-    margin-top: 5px;
+    margin-top: 4px;
     font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: clamp(12.5px, 1.8vw, 15px);
+    font-size: clamp(12px, 1.7vw, 14.5px);
     font-weight: 500;
     color: #94a3b8;
     white-space: nowrap;
@@ -166,9 +227,9 @@
 
   /* Interactive 14-Stage Editorial Timeline */
   .ed-timeline {
-    margin-top: 10px;
+    margin-top: 8px;
     position: relative;
-    height: 24px;
+    height: 20px;
     display: flex;
     align-items: center;
   }
@@ -189,7 +250,7 @@
   }
 
   .ed-tick {
-    height: 24px;
+    height: 20px;
     position: relative;
     cursor: pointer;
     display: flex;
@@ -204,7 +265,7 @@
     content: "";
     position: absolute;
     left: 0;
-    top: 8.5px;
+    top: 6.5px;
     height: 7px;
     width: 1px;
     background: rgba(255, 255, 255, 0.22);
@@ -215,7 +276,7 @@
     content: "";
     position: absolute;
     right: 0;
-    top: 8.5px;
+    top: 6.5px;
     height: 7px;
     width: 1px;
     background: rgba(255, 255, 255, 0.22);
@@ -247,34 +308,86 @@
     box-shadow: 0 0 12px var(--accent-glow);
   }
 
-  /* Minimal Micro Control Line (hidden in ?headless=1) */
-  .ed-controls {
+  /* Named 14-Eye Selector Pill Strip */
+  .ed-pills {
     margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+
+  @media (max-width: 680px) {
+    .ed-pills {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 2px;
+      touch-action: pan-x;
+    }
+    .ed-pills::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .ed-pill {
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 140ms ease, border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+  }
+
+  .ed-pill:hover {
+    color: #f8fafc;
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.055);
+  }
+
+  .ed-pill.is-active {
+    color: #f8fafc;
+    border-color: var(--accent);
+    background: var(--accent-wash);
+    box-shadow: 0 0 14px var(--accent-wash);
+  }
+
+  /* Compact Interactive Action & Mode Bar */
+  .ed-controls {
+    margin-top: 9px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 6px 14px;
     font-family: "JetBrains Mono", monospace;
-    font-size: clamp(9.5px, 1.3vw, 11px);
+    font-size: clamp(9.5px, 1.25vw, 11px);
     font-weight: 500;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.11em;
     color: #64748b;
     text-transform: uppercase;
   }
 
-  .ed-ctrl-left,
-  .ed-ctrl-right {
+  .ed-ctrl-actions,
+  .ed-ctrl-hints {
     display: flex;
     align-items: center;
-    gap: 10px;
-    white-space: nowrap;
+    flex-wrap: wrap;
+    gap: 8px 12px;
   }
 
   .ed-ctrl-btn {
     background: none;
     border: none;
-    padding: 4px 0;
+    padding: 3px 0;
     font-family: inherit;
     font-size: inherit;
     font-weight: 600;
@@ -282,6 +395,7 @@
     color: #94a3b8;
     text-transform: uppercase;
     cursor: pointer;
+    white-space: nowrap;
     transition: color 140ms ease;
   }
 
@@ -305,6 +419,12 @@
     left: 120px;
     font-size: 12.5px;
   }
+  body.headless .ed-wp-link,
+  body.headless .ed-show-ui,
+  body.headless .ed-pills,
+  body.headless .ed-controls {
+    display: none;
+  }
   body.headless .ed-bottom {
     top: 1478px;
     bottom: auto;
@@ -320,14 +440,17 @@
   body.headless .ed-kanji { font-size: 40px; }
   body.headless .ed-sub { margin-top: 7px; font-size: 16.5px; }
   body.headless .ed-timeline { margin-top: 11px; }
-  body.headless .ed-controls { display: none; }
 </style>
 </head>
 <body>
 <canvas id="gl" width="1080" height="1920"></canvas>
 
+<button type="button" class="ed-show-ui" id="btnShowUi">SHOW UI [H]</button>
+
 <div class="ui-layer" id="uiLayer">
   <div class="ed-top-idx" id="edTopIdx">14 — 14</div>
+  <a href="wallpaper.html" target="_blank" rel="noopener" class="ed-wp-link">WALLPAPER VERSION ↗</a>
+
   <div class="ed-bottom">
     <div class="ed-stage">
       <div class="ed-wrap" id="edWrapPrev" style="opacity:0">
@@ -353,20 +476,26 @@
       <div class="ed-ticks" id="edTicks"></div>
     </div>
 
+    <div class="ed-pills" id="edPills">
+      <button type="button" class="ed-pill is-active" id="pillCycle">⟳ Cycle All</button>
+    </div>
+
     <div class="ed-controls" id="edControls">
-      <div class="ed-ctrl-left">
-        <button type="button" class="ed-ctrl-btn is-on" id="btnMode">[AUTO]</button>
+      <div class="ed-ctrl-actions">
+        <button type="button" class="ed-ctrl-btn" id="btnReplay">[REPLAY ABILITY]</button>
         <span class="ed-ctrl-sep">·</span>
-        <span>CLICK EYE TO EVOLVE</span>
+        <button type="button" class="ed-ctrl-btn" id="btnBlink">[BLINK]</button>
         <span class="ed-ctrl-sep">·</span>
-        <span>MOVE TO TRACK</span>
-      </div>
-      <div class="ed-ctrl-right">
         <button type="button" class="ed-ctrl-btn" id="btnGlitch">[GLITCH]</button>
         <span class="ed-ctrl-sep">·</span>
-        <button type="button" class="ed-ctrl-btn" id="btnClean">[CLEAN: H]</button>
-        <span class="ed-ctrl-sep">·</span>
         <button type="button" class="ed-ctrl-btn" id="btnSound">[SOUND: OFF]</button>
+        <span class="ed-ctrl-sep">·</span>
+        <button type="button" class="ed-ctrl-btn" id="btnClean">[HIDE UI: H]</button>
+      </div>
+      <div class="ed-ctrl-hints">
+        <span>MOVE TO TRACK</span>
+        <span class="ed-ctrl-sep">·</span>
+        <span>CLICK EYE TO EVOLVE</span>
       </div>
     </div>
   </div>
@@ -393,10 +522,9 @@
 
   let W = 1080, H = 1920;
   let GRID_COLS = 135, GRID_ROWS = 135;
-  const CELL_BASE_W = 8.0, CELL_BASE_H = 1920 / 135; // 14.2222...
+  const CELL_BASE_W = 8.0, CELL_BASE_H = 1920 / 135;
   const LOOP_DUR = 32.0;
 
-  // Pure 7-bit ASCII density ramp (15 levels) + 4 directional edge glyphs
   const DENSITY_GLYPHS = [' ', '.', ':', ';', 'i', '+', '=', 'c', 'x', 'o', 'X', '0', '8', '%', '@'];
   const EDGE_GLYPHS = ['-', '/', '|', '\\'];
   const ALL_GLYPHS = DENSITY_GLYPHS.concat(EDGE_GLYPHS); // 19 glyphs
@@ -412,11 +540,10 @@
   });
   if (!gl) throw new Error('WebGL2 unavailable');
 
-  // --- 1. Build 4x Supersampled Glyph Atlas ---
   function buildGlyphAtlasTexture() {
     const ss = 4;
-    const gw = Math.round(CELL_BASE_W * ss); // 32
-    const gh = Math.round(CELL_BASE_H * ss); // 57
+    const gw = Math.round(CELL_BASE_W * ss);
+    const gh = Math.round(CELL_BASE_H * ss);
     const cols = ALL_GLYPHS.length;
     const c = document.createElement('canvas');
     c.width = gw * cols;
@@ -508,7 +635,6 @@
     gl_Position = vec4(aPos, 0.0, 1.0);
   }`;
 
-  // --- 2. Pass 1: Analytic 3D Eyeball + All 14 Canon Naruto Eyes ---
   const SCENE_FS = `#version 300 es
   precision highp float;
   in vec2 vUv;
@@ -516,22 +642,22 @@
 
   uniform vec2 uRes;
   uniform float uTime;
-  uniform vec2 uGaze;            // (yaw, pitch) in radians
-  uniform float uBlink;          // 0 open .. 1 opaque upper-lid seal
-  uniform float uSquint;         // 0 .. 1
-  uniform float uCleanMode;      // 1.0 = centered wallpaper/clean, 0.0 = HUD offset
-  uniform int uEyeMode;          // 0..9 active canon eye
-  uniform float uTomoeCount;     // 1.0 .. 3.0 smooth
-  uniform float uRot;            // integrated angle theta(t) in radians (positive -> clockwise)
-  uniform float uWake;           // 0 .. 1 motion blur wake during spin-burst spawn
-  uniform float uMangekyo;       // 0 .. 1 morph 3-Tomoe -> Itachi Mangekyo
-  uniform float uTearProg;       // 0 .. 1 Amaterasu tear progression
-  uniform float uCrossExt;       // 0 .. 1 Six Paths horizontal bar extension across Kurama slit
-  uniform float uByakuganSpread; // 0 .. 1 radial nerve eruption
-  uniform float uByakuganPulse;  // 0 .. 1 taut chakra pulse wave
+  uniform vec2 uGaze;
+  uniform float uBlink;
+  uniform float uSquint;
+  uniform float uCleanMode;
+  uniform int uEyeMode;
+  uniform float uTomoeCount;
+  uniform float uRot;
+  uniform float uWake;
+  uniform float uMangekyo;
+  uniform float uTearProg;
+  uniform float uCrossExt;
+  uniform float uByakuganSpread;
+  uniform float uByakuganPulse;
   uniform float uBloomPulse;
-  uniform vec4 uShockwaves[2];   // (age, strength, tintR, tintG)
-  uniform vec2 uShockB[2];       // (tintB, unused)
+  uniform vec4 uShockwaves[2];
+  uniform vec2 uShockB[2];
 
   const float PI = 3.14159265359;
   const float TAU = 6.28318530718;
@@ -676,7 +802,7 @@
     vec2 p = isLandscape
       ? (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 2.55
       : (vUv - 0.5) * vec2(1.0, uRes.y / uRes.x) * 2.0;
-    vec2 eyeC = (uCleanMode > 0.5) ? vec2(0.0, 0.0) : vec2(0.0, isLandscape ? 0.19 : 0.14);
+    vec2 eyeC = (uCleanMode > 0.5) ? vec2(0.0, 0.0) : vec2(0.0, isLandscape ? 0.24 : 0.16);
     vec2 rel = p - eyeC;
 
     float R_eye = 0.90;
@@ -1057,7 +1183,6 @@
     fragColor = vec4(clamp(col, 0.0, 1.5), clamp(inkMask, 0.0, 1.0));
   }`;
 
-  // --- 3. Pass 2: Dual-Sampled Dynamic ASCII Grid with Non-Zero Dark Floor ---
   const ASCII_FS = `#version 300 es
   precision highp float;
   in vec2 vUv;
@@ -1140,7 +1265,7 @@
       vec2 cUv = isLandscape
         ? (cellCenterUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 1.275
         : (cellCenterUv - 0.5) * vec2(1.0, uRes.y / uRes.x);
-      vec2 eyeCenter = (uCleanMode > 0.5) ? vec2(0.0, 0.0) : vec2(0.0, isLandscape ? 0.095 : 0.08);
+      vec2 eyeCenter = (uCleanMode > 0.5) ? vec2(0.0, 0.0) : vec2(0.0, isLandscape ? 0.12 : 0.08);
       float auraDist = length(cUv - eyeCenter);
       float dustMask = exp(-auraDist * 2.2);
       float h = hash12(cell);
@@ -1163,7 +1288,6 @@
     fragColor = vec4(charCol, glyphMask);
   }`;
 
-  // --- 4. Bloom & Final Composite (IGN Dither + ASCII-Column-Snapped RGB Glitch) ---
   const BLOOM_EXTRACT_FS = `#version 300 es
   precision highp float;
   in vec2 vUv;
@@ -1222,7 +1346,7 @@
     vec2 cUv = isLandscape
       ? (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 1.275
       : (vUv - 0.5) * vec2(1.0, uRes.y / uRes.x);
-    vec2 eyeCenter = (uCleanMode > 0.5) ? vec2(0.0, 0.0) : vec2(0.0, isLandscape ? 0.095 : 0.08);
+    vec2 eyeCenter = (uCleanMode > 0.5) ? vec2(0.0, 0.0) : vec2(0.0, isLandscape ? 0.12 : 0.08);
     float eyeDist = length(cUv - eyeCenter);
     vec3 bg = vec3(0.012, 0.016, 0.027) + uAuraTint * exp(-eyeDist * 2.8) * 0.08;
 
@@ -1314,17 +1438,11 @@
   const uBlur = getUniforms(progBlur, ['uTex', 'uDir']);
   const uComp = getUniforms(progComp, ['uAscii', 'uBloom', 'uRes', 'uGrid', 'uAuraTint', 'uBloomGain', 'uGlitch', 'uCleanMode', 'uTime']);
 
-  let fboScene = null;
-  let fboAscii = null;
-  let fboBloomA = null;
-  let fboBloomB = null;
+  let fboScene = null, fboAscii = null, fboBloomA = null, fboBloomB = null;
 
   function resizeViewport() {
     if (IS_HEADLESS) {
-      W = 1080;
-      H = 1920;
-      GRID_COLS = 135;
-      GRID_ROWS = 135;
+      W = 1080; H = 1920; GRID_COLS = 135; GRID_ROWS = 135;
     } else {
       const vw = Math.max(240, document.documentElement.clientWidth || window.innerWidth);
       const vh = Math.max(240, document.documentElement.clientHeight || window.innerHeight);
@@ -1337,8 +1455,7 @@
         rw = Math.round(rw * k);
         rh = Math.round(rh * k);
       }
-      W = rw;
-      H = rh;
+      W = rw; H = rh;
       const cellW = (W > H)
         ? Math.max(7.0, Math.min(10.0, H / 135))
         : Math.max(4.5, Math.min(10.0, W / 120));
@@ -1349,12 +1466,7 @@
 
     canvas.width = W;
     canvas.height = H;
-
-    destroyFBO(fboScene);
-    destroyFBO(fboAscii);
-    destroyFBO(fboBloomA);
-    destroyFBO(fboBloomB);
-
+    destroyFBO(fboScene); destroyFBO(fboAscii); destroyFBO(fboBloomA); destroyFBO(fboBloomB);
     fboScene = makeFBO(W, H);
     fboAscii = makeFBO(W, H);
     fboBloomA = makeFBO(Math.max(64, W >> 1), Math.max(64, H >> 1));
@@ -1370,7 +1482,6 @@
     });
   }
 
-  // --- 5. Precomputed Integrated Angular Velocity theta(t) ---
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const clamp01 = x => (x < 0 ? 0 : (x > 1 ? 1 : x));
   const easeInOutCubic = x => {
@@ -1392,20 +1503,17 @@
     let w = 135.0;
     if (t >= 3.85 && t < 4.85) {
       const u = t - 3.85;
-      if (u < 0.45) w = mix(130.0, 540.0, easeInOutCubic(u / 0.45));
-      else w = mix(540.0, 165.0, easeInOutCubic((u - 0.45) / 0.55));
+      w = (u < 0.45) ? mix(130.0, 540.0, easeInOutCubic(u / 0.45)) : mix(540.0, 165.0, easeInOutCubic((u - 0.45) / 0.55));
     } else if (t >= 4.85 && t < 6.15) {
       w = mix(165.0, 140.0, easeInOutCubic((t - 4.85) / 1.30));
     } else if (t >= 6.15 && t < 7.15) {
       const u = t - 6.15;
-      if (u < 0.45) w = mix(140.0, 540.0, easeInOutCubic(u / 0.45));
-      else w = mix(540.0, 175.0, easeInOutCubic((u - 0.45) / 0.55));
+      w = (u < 0.45) ? mix(140.0, 540.0, easeInOutCubic(u / 0.45)) : mix(540.0, 175.0, easeInOutCubic((u - 0.45) / 0.55));
     } else if (t >= 7.15 && t < 8.55) {
       w = mix(175.0, 150.0, easeInOutCubic((t - 7.15) / 1.40));
     } else if (t >= 8.55 && t < 9.55) {
       const u = t - 8.55;
-      if (u < 0.38) w = mix(150.0, 560.0, easeInOutCubic(u / 0.38));
-      else w = mix(560.0, 160.0, easeInOutCubic((u - 0.38) / 0.62));
+      w = (u < 0.38) ? mix(150.0, 560.0, easeInOutCubic(u / 0.38)) : mix(560.0, 160.0, easeInOutCubic((u - 0.38) / 0.62));
     } else if (t >= 9.55 && t < 16.45) {
       w = 140.0;
     } else if (t >= 16.45 && t < 18.95) {
@@ -1424,8 +1532,7 @@
     for (let i = 1; i <= INT_N; i++) {
       const t0 = (i - 1) * INT_DT;
       const t1 = i * INT_DT;
-      const wAvg = 0.5 * (omegaDegPerSec(t0) + omegaDegPerSec(t1)) * DEG;
-      acc += wAvg * INT_DT;
+      acc += 0.5 * (omegaDegPerSec(t0) + omegaDegPerSec(t1)) * DEG * INT_DT;
       THETA_TABLE[i] = acc;
     }
     const turns = 4 * Math.round(acc / (4 * TAU));
@@ -1439,7 +1546,6 @@
     return mix(THETA_TABLE[i0], THETA_TABLE[i0 + 1], f - i0);
   }
 
-  // --- 6. Eased Blink & Saccade Helpers ---
   function blinkEnv(t, center) {
     if (t < center - 0.095 || t > center + 0.155) return 0.0;
     if (t < center - 0.015) return easeInQuad((t - (center - 0.095)) / 0.080);
@@ -1449,33 +1555,29 @@
 
   function saccadePulse(t, tStart, tHoldEnd, tReturnEnd, targetVal) {
     if (t <= tStart || t >= tReturnEnd) return 0.0;
-    if (t < tStart + 0.24) {
-      const u = (t - tStart) / 0.24;
-      return targetVal * (1.0 - Math.pow(1.0 - u, 3.5));
-    }
+    if (t < tStart + 0.24) return targetVal * (1.0 - Math.pow(1.0 - (t - tStart) / 0.24, 3.5));
     if (t <= tHoldEnd) return targetVal;
     return targetVal * (1.0 - easeInOutCubic((t - tHoldEnd) / (tReturnEnd - tHoldEnd)));
   }
 
-  // --- 7. 14-Form Canon Timeline & Metadata ---
   const BLINK_CENTERS = [1.55, 11.25, 13.75, 16.45, 18.95, 21.55, 24.05, 26.55, 29.25, 31.15];
 
   const HUD_SEGMENTS = [
-    { t0: 0.00, t1: 1.55, dot: 13, idx: '14', kanji: '輪廻写輪眼', clan: 'ŌTSUTSUKI · KAGUYA', titleCase: 'Rinne Sharingan', sub: 'Kaguya · Infinite Tsukuyomi', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.14)' },
-    { t0: 1.55, t1: 3.85, dot: 0,  idx: '01', kanji: '写輪眼・一巴', clan: 'UCHIHA CLAN',        titleCase: '1-Tomoe Sharingan', sub: 'Uchiha · Initial Awakening', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
-    { t0: 3.85, t1: 6.15, dot: 1,  idx: '02', kanji: '写輪眼・二巴', clan: 'UCHIHA CLAN',        titleCase: '2-Tomoe Sharingan', sub: 'Uchiha · Dual Wheel', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
-    { t0: 6.15, t1: 8.55, dot: 2,  idx: '03', kanji: '写輪眼・三巴', clan: 'UCHIHA CLAN',        titleCase: '3-Tomoe Sharingan', sub: 'Uchiha · Mature Copy Wheel', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
-    { t0: 8.55, t1: 11.25, dot: 3, idx: '04', kanji: '万華鏡写輪眼', clan: 'UCHIHA CLAN',        titleCase: 'Mangekyō · Itachi', sub: 'Tsukuyomi & Amaterasu', accent: '#ff1e38', glow: 'rgba(255,30,56,0.9)', wash: 'rgba(255,30,56,0.14)' },
-    { t0: 11.25, t1: 13.75, dot: 4, idx: '05', kanji: '神威・万華鏡', clan: 'UCHIHA · HATAKE',   titleCase: 'Mangekyō · Obito & Kakashi', sub: 'Kamui Space-Time Pinwheel', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
-    { t0: 13.75, t1: 16.45, dot: 5, idx: '06', kanji: '永遠の万華鏡', clan: 'UCHIHA CLAN',       titleCase: 'Eternal Mangekyō · Sasuke', sub: '6-Point Atomic Star', accent: '#ff243c', glow: 'rgba(255,36,60,0.9)', wash: 'rgba(255,36,60,0.14)' },
-    { t0: 16.45, t1: 18.95, dot: 6, idx: '07', kanji: '直巴・万華鏡', clan: 'UCHIHA CLAN',       titleCase: 'Eternal Mangekyō · Madara', sub: 'Straight Choku-Tomoe', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
-    { t0: 18.95, t1: 21.55, dot: 7, idx: '08', kanji: '白眼',         clan: 'HYŪGA CLAN',        titleCase: 'Byakugan', sub: 'Hyūga · 360° All-Seeing Eye', accent: '#d8ccf2', glow: 'rgba(216,204,242,0.85)', wash: 'rgba(216,204,242,0.12)' },
-    { t0: 21.55, t1: 24.05, dot: 8, idx: '09', kanji: '転生眼',       clan: 'ŌTSUTSUKI CLAN',    titleCase: 'Tenseigan', sub: 'Ōtsutsuki · Reincarnation Eye', accent: '#38bdf8', glow: 'rgba(56,189,248,0.9)', wash: 'rgba(56,189,248,0.14)' },
-    { t0: 24.05, t1: 26.55, dot: 9, idx: '10', kanji: '仙人モード',   clan: 'MOUNT MYŌBOKU',     titleCase: 'Toad Sage Mode', sub: 'Naruto · Mount Myōboku', accent: '#f59e0b', glow: 'rgba(245,158,11,0.9)', wash: 'rgba(245,158,11,0.14)' },
-    { t0: 26.55, t1: 27.40, dot: 10, idx: '11', kanji: '九喇嘛モード', clan: 'UZUMAKI · KURAMA',  titleCase: 'Kurama Mode', sub: 'Naruto · Nine-Tails Beast Slit', accent: '#f97316', glow: 'rgba(249,115,22,0.9)', wash: 'rgba(249,115,22,0.14)' },
-    { t0: 27.40, t1: 29.25, dot: 11, idx: '12', kanji: '六道仙人モード', clan: 'SIX PATHS · KURAMA', titleCase: 'Six Paths Sage + Kurama', sub: 'Naruto · Nine-Tails Cross Eye', accent: '#fbbf24', glow: 'rgba(251,191,36,0.9)', wash: 'rgba(251,191,36,0.14)' },
-    { t0: 29.25, t1: 31.15, dot: 12, idx: '13', kanji: '輪廻眼',       clan: 'SIX PATHS',         titleCase: 'Rinnegan', sub: 'Six Paths · Saṃsāra Eye', accent: '#c084fc', glow: 'rgba(192,132,252,0.9)', wash: 'rgba(192,132,252,0.14)' },
-    { t0: 31.15, t1: 32.01, dot: 13, idx: '14', kanji: '輪廻写輪眼',   clan: 'ŌTSUTSUKI · KAGUYA', titleCase: 'Rinne Sharingan', sub: 'Kaguya · Infinite Tsukuyomi', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.14)' }
+    { t0: 0.00, t1: 1.55, dot: 13, idx: '14', pill: 'Rinne Sharingan', kanji: '輪廻写輪眼', clan: 'ŌTSUTSUKI · KAGUYA', titleCase: 'Rinne Sharingan', sub: 'Kaguya · Infinite Tsukuyomi', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.14)' },
+    { t0: 1.55, t1: 3.85, dot: 0,  idx: '01', pill: '1-Tomoe',         kanji: '写輪眼・一巴', clan: 'UCHIHA CLAN',        titleCase: '1-Tomoe Sharingan', sub: 'Uchiha · Initial Awakening', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
+    { t0: 3.85, t1: 6.15, dot: 1,  idx: '02', pill: '2-Tomoe',         kanji: '写輪眼・二巴', clan: 'UCHIHA CLAN',        titleCase: '2-Tomoe Sharingan', sub: 'Uchiha · Dual Wheel', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
+    { t0: 6.15, t1: 8.55, dot: 2,  idx: '03', pill: '3-Tomoe',         kanji: '写輪眼・三巴', clan: 'UCHIHA CLAN',        titleCase: '3-Tomoe Sharingan', sub: 'Uchiha · Mature Copy Wheel', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
+    { t0: 8.55, t1: 11.25, dot: 3, idx: '04', pill: 'Itachi',          kanji: '万華鏡写輪眼', clan: 'UCHIHA CLAN',        titleCase: 'Mangekyō · Itachi', sub: 'Tsukuyomi & Amaterasu', accent: '#ff1e38', glow: 'rgba(255,30,56,0.9)', wash: 'rgba(255,30,56,0.14)' },
+    { t0: 11.25, t1: 13.75, dot: 4, idx: '05', pill: 'Kamui',          kanji: '神威・万華鏡', clan: 'UCHIHA · HATAKE',   titleCase: 'Mangekyō · Obito & Kakashi', sub: 'Kamui Space-Time Pinwheel', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
+    { t0: 13.75, t1: 16.45, dot: 5, idx: '06', pill: 'Sasuke',         kanji: '永遠の万華鏡', clan: 'UCHIHA CLAN',       titleCase: 'Eternal Mangekyō · Sasuke', sub: '6-Point Atomic Star', accent: '#ff243c', glow: 'rgba(255,36,60,0.9)', wash: 'rgba(255,36,60,0.14)' },
+    { t0: 16.45, t1: 18.95, dot: 6, idx: '07', pill: 'Madara',         kanji: '直巴・万華鏡', clan: 'UCHIHA CLAN',       titleCase: 'Eternal Mangekyō · Madara', sub: 'Straight Choku-Tomoe', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
+    { t0: 18.95, t1: 21.55, dot: 7, idx: '08', pill: 'Byakugan',       kanji: '白眼',         clan: 'HYŪGA CLAN',        titleCase: 'Byakugan', sub: 'Hyūga · 360° All-Seeing Eye', accent: '#d8ccf2', glow: 'rgba(216,204,242,0.85)', wash: 'rgba(216,204,242,0.12)' },
+    { t0: 21.55, t1: 24.05, dot: 8, idx: '09', pill: 'Tenseigan',      kanji: '転生眼',       clan: 'ŌTSUTSUKI CLAN',    titleCase: 'Tenseigan', sub: 'Ōtsutsuki · Reincarnation Eye', accent: '#38bdf8', glow: 'rgba(56,189,248,0.9)', wash: 'rgba(56,189,248,0.14)' },
+    { t0: 24.05, t1: 26.55, dot: 9, idx: '10', pill: 'Toad Sage',      kanji: '仙人モード',   clan: 'MOUNT MYŌBOKU',     titleCase: 'Toad Sage Mode', sub: 'Naruto · Mount Myōboku', accent: '#f59e0b', glow: 'rgba(245,158,11,0.9)', wash: 'rgba(245,158,11,0.14)' },
+    { t0: 26.55, t1: 27.40, dot: 10, idx: '11', pill: 'Kurama',        kanji: '九喇嘛モード', clan: 'UZUMAKI · KURAMA',  titleCase: 'Kurama Mode', sub: 'Naruto · Nine-Tails Beast Slit', accent: '#f97316', glow: 'rgba(249,115,22,0.9)', wash: 'rgba(249,115,22,0.14)' },
+    { t0: 27.40, t1: 29.25, dot: 11, idx: '12', pill: 'Six Paths',     kanji: '六道仙人モード', clan: 'SIX PATHS · KURAMA', titleCase: 'Six Paths Sage + Kurama', sub: 'Naruto · Nine-Tails Cross Eye', accent: '#fbbf24', glow: 'rgba(251,191,36,0.9)', wash: 'rgba(251,191,36,0.14)' },
+    { t0: 29.25, t1: 31.15, dot: 12, idx: '13', pill: 'Rinnegan',      kanji: '輪廻眼',       clan: 'SIX PATHS',         titleCase: 'Rinnegan', sub: 'Six Paths · Saṃsāra Eye', accent: '#c084fc', glow: 'rgba(192,132,252,0.9)', wash: 'rgba(192,132,252,0.14)' },
+    { t0: 31.15, t1: 32.01, dot: 13, idx: '14', pill: 'Rinne Sharingan', kanji: '輪廻写輪眼', clan: 'ŌTSUTSUKI · KAGUYA', titleCase: 'Rinne Sharingan', sub: 'Kaguya · Infinite Tsukuyomi', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.14)' }
   ];
 
   const EYES_14 = [];
@@ -1522,14 +1624,8 @@
 
     const squint = smoothstep(7.35, 7.55, t) * (1.0 - smoothstep(7.95, 8.20, t));
 
-    let eyeMode = 9;
-    let tomoeCount = 3.0;
-    let mangekyo = 0.0;
-    let wake = 0.0;
-    let tearProg = 0.0;
-    let crossExt = 0.0;
-    let byakuganSpread = 0.0;
-    let byakuganPulse = 0.0;
+    let eyeMode = 9, tomoeCount = 3.0, mangekyo = 0.0, wake = 0.0;
+    let tearProg = 0.0, crossExt = 0.0, byakuganSpread = 0.0, byakuganPulse = 0.0;
 
     if (t < 1.55) {
       eyeMode = 9;
@@ -1576,18 +1672,12 @@
     const rot = getTheta(t);
 
     const shockTriggers = [
-      { t0: 1.56, tint: [1.0, 0.14, 0.22] },
-      { t0: 3.85, tint: [1.0, 0.14, 0.22] },
-      { t0: 6.15, tint: [1.0, 0.14, 0.22] },
-      { t0: 8.65, tint: [1.0, 0.12, 0.20] },
-      { t0: 11.26, tint: [1.0, 0.14, 0.22] },
-      { t0: 13.76, tint: [1.0, 0.14, 0.22] },
-      { t0: 16.46, tint: [1.0, 0.14, 0.22] },
-      { t0: 19.26, tint: [0.86, 0.78, 1.0] },
-      { t0: 21.56, tint: [0.22, 0.78, 1.0] },
-      { t0: 24.06, tint: [0.98, 0.65, 0.08] },
-      { t0: 27.40, tint: [1.0, 0.78, 0.18] },
-      { t0: 29.26, tint: [0.74, 0.52, 0.98] },
+      { t0: 1.56, tint: [1.0, 0.14, 0.22] }, { t0: 3.85, tint: [1.0, 0.14, 0.22] },
+      { t0: 6.15, tint: [1.0, 0.14, 0.22] }, { t0: 8.65, tint: [1.0, 0.12, 0.20] },
+      { t0: 11.26, tint: [1.0, 0.14, 0.22] }, { t0: 13.76, tint: [1.0, 0.14, 0.22] },
+      { t0: 16.46, tint: [1.0, 0.14, 0.22] }, { t0: 19.26, tint: [0.86, 0.78, 1.0] },
+      { t0: 21.56, tint: [0.22, 0.78, 1.0] }, { t0: 24.06, tint: [0.98, 0.65, 0.08] },
+      { t0: 27.40, tint: [1.0, 0.78, 0.18] }, { t0: 29.26, tint: [0.74, 0.52, 0.98] },
       { t0: 31.16, tint: [1.0, 0.14, 0.22] }
     ];
     const activeShocks = [];
@@ -1627,20 +1717,13 @@
     }
 
     const glitch = Math.max(
-      glitchBurst(t, 1.56, 0.14, 0.55),
-      glitchBurst(t, 4.12, 0.20, 0.72),
-      glitchBurst(t, 6.42, 0.20, 0.72),
-      glitchBurst(t, 8.62, 0.28, 1.00),
-      glitchBurst(t, 11.27, 0.16, 0.78),
-      glitchBurst(t, 13.77, 0.16, 0.78),
-      glitchBurst(t, 16.47, 0.16, 0.78),
-      glitchBurst(t, 19.26, 0.18, 0.68),
-      glitchBurst(t, 21.57, 0.15, 0.62),
-      glitchBurst(t, 24.07, 0.15, 0.62),
-      glitchBurst(t, 26.57, 0.15, 0.62),
-      glitchBurst(t, 27.42, 0.22, 0.88),
-      glitchBurst(t, 29.27, 0.16, 0.72),
-      glitchBurst(t, 31.17, 0.30, 0.95)
+      glitchBurst(t, 1.56, 0.14, 0.55), glitchBurst(t, 4.12, 0.20, 0.72),
+      glitchBurst(t, 6.42, 0.20, 0.72), glitchBurst(t, 8.62, 0.28, 1.00),
+      glitchBurst(t, 11.27, 0.16, 0.78), glitchBurst(t, 13.77, 0.16, 0.78),
+      glitchBurst(t, 16.47, 0.16, 0.78), glitchBurst(t, 19.26, 0.18, 0.68),
+      glitchBurst(t, 21.57, 0.15, 0.62), glitchBurst(t, 24.07, 0.15, 0.62),
+      glitchBurst(t, 26.57, 0.15, 0.62), glitchBurst(t, 27.42, 0.22, 0.88),
+      glitchBurst(t, 29.27, 0.16, 0.72), glitchBurst(t, 31.17, 0.30, 0.95)
     );
 
     return {
@@ -1650,27 +1733,26 @@
     };
   }
 
+  // Dedicated state builder for Lock-Single-Eye mode with full signature ability animations
   function computeHoldState(dotIdx, elapsed, rotAngle, liveTime) {
     const seg = EYES_14[dotIdx];
-    let eyeMode = 9;
-    let tomoeCount = 3.0;
-    let mangekyo = 0.0;
-    let wake = 0.0;
-    let tearProg = 0.0;
-    let crossExt = 0.0;
-    let byakuganSpread = 0.0;
-    let byakuganPulse = 0.0;
+    let eyeMode = 9, tomoeCount = 3.0, mangekyo = 0.0, wake = 0.0;
+    let tearProg = 0.0, crossExt = 0.0, byakuganSpread = 0.0, byakuganPulse = 0.0;
 
     if (dotIdx === 0) {
       eyeMode = 0; tomoeCount = 1.0;
     } else if (dotIdx === 1) {
-      eyeMode = 0; tomoeCount = 2.0;
+      eyeMode = 0;
+      tomoeCount = 1.0 + easeInOutCubic(clamp01((elapsed - 0.12) / 0.52));
+      wake = Math.sin(Math.PI * clamp01(elapsed / 0.72));
     } else if (dotIdx === 2) {
-      eyeMode = 0; tomoeCount = 3.0;
+      eyeMode = 0;
+      tomoeCount = 2.0 + easeInOutCubic(clamp01((elapsed - 0.12) / 0.52));
+      wake = Math.sin(Math.PI * clamp01(elapsed / 0.72));
     } else if (dotIdx === 3) {
       eyeMode = 0; tomoeCount = 3.0;
-      mangekyo = easeInOutCubic(clamp01(elapsed / 0.55));
-      tearProg = clamp01((elapsed - 0.45) / 1.75);
+      mangekyo = easeInOutCubic(clamp01(elapsed / 0.65));
+      tearProg = clamp01((elapsed - 0.60) / 1.75);
     } else if (dotIdx === 4) {
       eyeMode = 1;
     } else if (dotIdx === 5) {
@@ -1679,8 +1761,8 @@
       eyeMode = 3;
     } else if (dotIdx === 7) {
       eyeMode = 4;
-      byakuganSpread = easeOutCubic(clamp01((elapsed - 0.10) / 0.65));
-      byakuganPulse = smoothstep(0.75, 1.0, elapsed);
+      byakuganSpread = easeOutCubic(clamp01((elapsed - 0.14) / 0.68));
+      byakuganPulse = smoothstep(0.82, 1.08, elapsed);
     } else if (dotIdx === 8) {
       eyeMode = 5;
     } else if (dotIdx === 9) {
@@ -1688,7 +1770,8 @@
     } else if (dotIdx === 10) {
       eyeMode = 7; crossExt = 0.0;
     } else if (dotIdx === 11) {
-      eyeMode = 7; crossExt = easeOutCubic(clamp01((elapsed - 0.08) / 0.40));
+      eyeMode = 7;
+      crossExt = easeOutCubic(clamp01((elapsed - 0.12) / 0.42));
     } else if (dotIdx === 12) {
       eyeMode = 8;
     } else {
@@ -1699,39 +1782,18 @@
     const bloomPulse = 0.22 + 0.12 * Math.sin(liveTime * 1.57) + (mangekyo * 0.25);
 
     return {
-      t: liveTime,
-      blink: 0.0,
-      yaw: 0.0,
-      pitch: 0.006 * Math.sin(liveTime * 1.57),
-      squint: 0.0,
-      eyeMode,
-      tomoeCount,
-      rot: rotAngle,
-      wake,
-      mangekyo,
-      tearProg,
-      crossExt,
-      byakuganSpread,
-      byakuganPulse,
-      glitch: 0.0,
-      bloomPulse,
+      t: liveTime, blink: 0.0, yaw: 0.0, pitch: 0.006 * Math.sin(liveTime * 1.57), squint: 0.0,
+      eyeMode, tomoeCount, rot: rotAngle, wake, mangekyo, tearProg, crossExt,
+      byakuganSpread, byakuganPulse, glitch: 0.0, bloomPulse,
       activeShocks: [
         { age: -1.0, str: 0.0, tint: auraTint },
         { age: -1.0, str: 0.0, tint: auraTint }
       ],
-      darkTint,
-      auraTint,
-      seg,
-      dispPrev: seg,
-      dispCurr: seg,
-      prevOp: 0.0,
-      currOp: 1.0,
-      prevY: 0.0,
-      currY: 0.0
+      darkTint, auraTint, seg, dispPrev: seg, dispCurr: seg, prevOp: 0.0, currOp: 1.0, prevY: 0.0, currY: 0.0
     };
   }
 
-  // --- 8. HUD DOM & Interactive Timeline Wiring ---
+  // --- 8. HUD DOM, 14-Eye Pill Strip & Action Wiring ---
   const edTopIdxEl = document.getElementById('edTopIdx');
   const edWrapPrevEl = document.getElementById('edWrapPrev');
   const edEyePrevEl = document.getElementById('edEyePrev');
@@ -1744,33 +1806,62 @@
   const edSubCurrEl = document.getElementById('edSubCurr');
   const edKanjiCurrEl = document.getElementById('edKanjiCurr');
   const edTicksEl = document.getElementById('edTicks');
+  const edPillsEl = document.getElementById('edPills');
 
-  const btnModeEl = document.getElementById('btnMode');
+  const pillCycleEl = document.getElementById('pillCycle');
+  const btnReplayEl = document.getElementById('btnReplay');
+  const btnBlinkEl = document.getElementById('btnBlink');
   const btnGlitchEl = document.getElementById('btnGlitch');
-  const btnCleanEl = document.getElementById('btnClean');
   const btnSoundEl = document.getElementById('btnSound');
+  const btnCleanEl = document.getElementById('btnClean');
+  const btnShowUiEl = document.getElementById('btnShowUi');
 
   const tickEls = [];
+  const pillEls = [];
   for (let i = 0; i < 14; i++) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'ed-tick';
-    btn.title = `${EYES_14[i].idx} · ${EYES_14[i].titleCase}`;
-    btn.setAttribute('aria-label', `${EYES_14[i].idx} ${EYES_14[i].titleCase}`);
+    const seg = EYES_14[i];
+    const tickBtn = document.createElement('button');
+    tickBtn.type = 'button';
+    tickBtn.className = 'ed-tick';
+    tickBtn.title = `${seg.idx} · ${seg.titleCase}`;
+    tickBtn.setAttribute('aria-label', `${seg.idx} ${seg.titleCase}`);
     const bar = document.createElement('span');
     bar.className = 'ed-tick-bar';
-    btn.appendChild(bar);
-    btn.addEventListener('click', (e) => {
+    tickBtn.appendChild(bar);
+    tickBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       jumpToEye(i, true);
     });
-    edTicksEl.appendChild(btn);
-    tickEls.push(btn);
+    edTicksEl.appendChild(tickBtn);
+    tickEls.push(tickBtn);
+
+    const pillBtn = document.createElement('button');
+    pillBtn.type = 'button';
+    pillBtn.className = 'ed-pill';
+    pillBtn.textContent = seg.pill;
+    pillBtn.title = `Lock ${seg.titleCase}`;
+    pillBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      jumpToEye(i, true);
+    });
+    edPillsEl.appendChild(pillBtn);
+    pillEls.push(pillBtn);
   }
 
   let lastThemeKey = '';
   let lastTextKey = '';
   let activeTickDot = -1;
+
+  function syncModePills() {
+    pillCycleEl.classList.toggle('is-active', isAuto);
+    const activeDot = isAuto ? -1 : holdDot;
+    for (let i = 0; i < 14; i++) {
+      pillEls[i].classList.toggle('is-active', i === activeDot);
+    }
+    btnCleanEl.classList.toggle('is-on', cleanMode);
+    btnSoundEl.textContent = soundOn ? '[SOUND: ON]' : '[SOUND: OFF]';
+    btnSoundEl.classList.toggle('is-on', soundOn);
+  }
 
   function updateHUD(st) {
     if (cleanMode && !IS_HEADLESS) return;
@@ -1796,16 +1887,12 @@
       edTitlePrevEl.textContent = st.dispPrev.titleCase;
       edSubPrevEl.textContent = st.dispPrev.sub;
       edKanjiPrevEl.textContent = st.dispPrev.kanji;
-      edKanjiPrevEl.style.fontSize = IS_HEADLESS
-        ? (st.dispPrev.kanji.length >= 5 ? '36px' : '40px')
-        : '';
+      edKanjiPrevEl.style.fontSize = IS_HEADLESS ? (st.dispPrev.kanji.length >= 5 ? '36px' : '40px') : '';
       edEyeCurrEl.textContent = `${st.dispCurr.idx} / 14  ·  ${st.dispCurr.clan}`;
       edTitleCurrEl.textContent = st.dispCurr.titleCase;
       edSubCurrEl.textContent = st.dispCurr.sub;
       edKanjiCurrEl.textContent = st.dispCurr.kanji;
-      edKanjiCurrEl.style.fontSize = IS_HEADLESS
-        ? (st.dispCurr.kanji.length >= 5 ? '36px' : '40px')
-        : '';
+      edKanjiCurrEl.style.fontSize = IS_HEADLESS ? (st.dispCurr.kanji.length >= 5 ? '36px' : '40px') : '';
     }
     edWrapPrevEl.style.opacity = st.prevOp.toFixed(4);
     edWrapPrevEl.style.transform = `translateY(${st.prevY.toFixed(2)}px)`;
@@ -1832,7 +1919,6 @@
     updateHUD(st);
     const cleanVal = (cleanMode && !IS_HEADLESS) ? 1.0 : 0.0;
 
-    // Pass 1: Analytic 3D Eyeball -> fboScene
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene.fbo);
     gl.viewport(0, 0, W, H);
     gl.useProgram(progScene);
@@ -1859,7 +1945,6 @@
     gl.uniform2f(uScene['uShockB[1]'], s1.tint[2], 0);
     drawQuad();
 
-    // Pass 2: Dynamic ASCII Grid -> fboAscii
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboAscii.fbo);
     gl.viewport(0, 0, W, H);
     gl.useProgram(progAscii);
@@ -1876,7 +1961,6 @@
     gl.uniform1f(uAscii.uTime, st.t);
     drawQuad();
 
-    // Pass 3: Bloom Extract -> fboBloomA
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomA.fbo);
     gl.viewport(0, 0, fboBloomA.w, fboBloomA.h);
     gl.useProgram(progExtract);
@@ -1885,7 +1969,6 @@
     gl.uniform1i(uExtract.uAscii, 0);
     drawQuad();
 
-    // Pass 4: Separable Blur
     gl.useProgram(progBlur);
     for (let it = 0; it < 2; it++) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomB.fbo);
@@ -1903,7 +1986,6 @@
       drawQuad();
     }
 
-    // Pass 5: Composite -> screen
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, W, H);
     gl.useProgram(progComp);
@@ -1928,7 +2010,7 @@
     renderState(computeState(rawT), true);
   };
 
-  // --- 9. Procedural WebAudio Ocular SFX (100% Pure JS, Zero External Files) ---
+  // --- 9. Procedural WebAudio Ocular SFX ---
   let soundOn = false;
   let audioCtx = null;
 
@@ -1937,9 +2019,7 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) audioCtx = new AC();
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
   }
 
@@ -1953,9 +2033,7 @@
       const len = Math.floor(ctx.sampleRate * 0.09);
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
       const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
-      }
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
       const noise = ctx.createBufferSource();
       noise.buffer = buf;
       const bp = ctx.createBiquadFilter();
@@ -2025,22 +2103,14 @@
   let holdRot = 0.0;
   let liveTime = 0.0;
 
-  let pointerTargetYaw = 0.0;
-  let pointerTargetPitch = 0.0;
-  let pointerYaw = 0.0;
-  let pointerPitch = 0.0;
-  let pointerBlend = 0.0;
-  let pointerTargetSquint = 0.0;
-  let pointerSquint = 0.0;
-  let lastPointerMs = -1e9;
-  let isPointerDown = false;
-  let downX = 0, downY = 0;
+  let pointerTargetYaw = 0.0, pointerTargetPitch = 0.0;
+  let pointerYaw = 0.0, pointerPitch = 0.0, pointerBlend = 0.0;
+  let pointerTargetSquint = 0.0, pointerSquint = 0.0;
+  let lastPointerMs = -1e9, isPointerDown = false, downX = 0, downY = 0;
 
-  let fxBlinkAge = -1.0;
-  let pendingSwap = null;
-  let fxGlitchAge = -1.0;
-  let fxGlitchAmp = 0.0;
-  let fxShock = null;
+  let fxBlinkAge = -1.0, pendingSwap = null;
+  let fxGlitchAge = -1.0, fxGlitchAmp = 0.0, fxShock = null;
+  let peekTimer = null;
 
   function currentDotIndex() {
     if (!isAuto) return holdDot;
@@ -2051,31 +2121,30 @@
     return 13;
   }
 
-  function updateControlButtons() {
-    if (isAuto) {
-      btnModeEl.textContent = '[AUTO]';
-      btnModeEl.classList.add('is-on');
-    } else {
-      btnModeEl.textContent = '[HOLD]';
-      btnModeEl.classList.remove('is-on');
-    }
-    btnCleanEl.classList.toggle('is-on', cleanMode);
-    btnSoundEl.textContent = soundOn ? '[SOUND: ON]' : '[SOUND: OFF]';
-    btnSoundEl.classList.toggle('is-on', soundOn);
+  function auraTintForDot(dotIdx) {
+    const modeMap = [0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9];
+    return themeForEyeMode(modeMap[dotIdx]).auraTint;
+  }
+
+  function triggerCleanPeek() {
+    if (!cleanMode || IS_WALLPAPER_ENV || IS_HEADLESS) return;
+    document.body.classList.add('clean-peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => document.body.classList.remove('clean-peek'), 2200);
   }
 
   function toggleCleanMode() {
     if (IS_HEADLESS || IS_WALLPAPER_ENV) return;
     cleanMode = !cleanMode;
     document.body.classList.toggle('clean-mode', cleanMode);
-    updateControlButtons();
+    if (cleanMode) triggerCleanPeek();
+    else document.body.classList.remove('clean-peek');
+    syncModePills();
   }
 
   function applyEyeSwap(dotIdx, pauseOnEye) {
     const seg = EYES_14[dotIdx];
-    const modeMap = [0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9];
-    const { auraTint } = themeForEyeMode(modeMap[dotIdx]);
-    fxShock = { age: 0.0, tint: auraTint };
+    fxShock = { age: 0.0, tint: auraTintForDot(dotIdx) };
 
     if (pauseOnEye) {
       isAuto = false;
@@ -2086,7 +2155,7 @@
       isAuto = true;
       autoT = seg.t0 + 0.16;
     }
-    updateControlButtons();
+    syncModePills();
   }
 
   function jumpToEye(dotIdx, pauseOnEye) {
@@ -2095,14 +2164,14 @@
     if (pauseOnEye) {
       if (isAuto) {
         holdDot = prevDot;
-        holdElapsed = 1.0;
+        holdElapsed = 1.2;
         holdRot = getTheta(autoT);
       }
       isAuto = false;
     } else {
       isAuto = true;
     }
-    updateControlButtons();
+    syncModePills();
     fxBlinkAge = 0.0;
     fxGlitchAge = 0.0;
     fxGlitchAmp = 0.92;
@@ -2110,13 +2179,35 @@
     playOcularSfx('evolve', safeDot);
   }
 
+  function resumeCycleAll() {
+    const dot = currentDotIndex();
+    isAuto = true;
+    autoT = EYES_14[dot].t0 + 0.20;
+    fxShock = { age: 0.0, tint: auraTintForDot(dot) };
+    syncModePills();
+    playOcularSfx('evolve', dot);
+  }
+
+  function replayAbility() {
+    const dot = currentDotIndex();
+    fxShock = { age: 0.0, tint: auraTintForDot(dot) };
+    if (isAuto) {
+      autoT = EYES_14[dot].t0 + 0.02;
+    } else {
+      holdElapsed = 0.0;
+    }
+    playOcularSfx('evolve', dot);
+  }
+
+  function triggerBlink() {
+    fxBlinkAge = 0.0;
+  }
+
   function triggerGlitchBurst() {
     const dot = currentDotIndex();
-    const modeMap = [0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9];
-    const { auraTint } = themeForEyeMode(modeMap[dot]);
     fxGlitchAge = 0.0;
     fxGlitchAmp = 1.0;
-    fxShock = { age: 0.0, tint: auraTint };
+    fxShock = { age: 0.0, tint: auraTintForDot(dot) };
     playOcularSfx('glitch', dot);
   }
 
@@ -2127,12 +2218,10 @@
       holdDot = dot;
       holdElapsed = 1.2;
       holdRot = getTheta(autoT);
+      syncModePills();
     } else {
-      const seg = EYES_14[holdDot];
-      isAuto = true;
-      autoT = seg.t0 + 0.35;
+      resumeCycleAll();
     }
-    updateControlButtons();
   }
 
   function interactiveBlinkEnv(age) {
@@ -2145,7 +2234,7 @@
   function updatePointerFromEvent(e) {
     const vw = window.innerWidth || 1;
     const vh = window.innerHeight || 1;
-    const eyeYFrac = cleanMode ? 0.5 : (vw > vh ? 0.425 : 0.46);
+    const eyeYFrac = cleanMode ? 0.5 : (vw > vh ? 0.405 : 0.455);
     const eyeX = vw * 0.5;
     const eyeY = vh * eyeYFrac;
     const normScale = Math.min(vw, vh) * 0.5;
@@ -2166,11 +2255,13 @@
     downX = e.clientX;
     downY = e.clientY;
     updatePointerFromEvent(e);
+    triggerCleanPeek();
   });
 
   window.addEventListener('pointermove', (e) => {
     if (IS_HEADLESS) return;
     updatePointerFromEvent(e);
+    triggerCleanPeek();
   });
 
   window.addEventListener('pointerup', (e) => {
@@ -2178,31 +2269,20 @@
     const wasDown = isPointerDown;
     isPointerDown = false;
     if (wasDown && e.target === canvas) {
-      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-      if (moved < 10) {
-        const nextDot = (currentDotIndex() + 1) % 14;
-        jumpToEye(nextDot, !isAuto);
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) < 10) {
+        jumpToEye((currentDotIndex() + 1) % 14, !isAuto);
       }
     }
   });
 
   window.addEventListener('pointercancel', () => { isPointerDown = false; });
 
-  btnModeEl.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleAutoHold();
-  });
-
-  btnGlitchEl.addEventListener('click', (e) => {
-    e.stopPropagation();
-    triggerGlitchBurst();
-  });
-
-  btnCleanEl.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleCleanMode();
-  });
-
+  pillCycleEl.addEventListener('click', (e) => { e.stopPropagation(); resumeCycleAll(); });
+  btnReplayEl.addEventListener('click', (e) => { e.stopPropagation(); replayAbility(); });
+  btnBlinkEl.addEventListener('click', (e) => { e.stopPropagation(); triggerBlink(); });
+  btnGlitchEl.addEventListener('click', (e) => { e.stopPropagation(); triggerGlitchBurst(); });
+  btnCleanEl.addEventListener('click', (e) => { e.stopPropagation(); toggleCleanMode(); });
+  btnShowUiEl.addEventListener('click', (e) => { e.stopPropagation(); toggleCleanMode(); });
   btnSoundEl.addEventListener('click', (e) => {
     e.stopPropagation();
     soundOn = !soundOn;
@@ -2210,26 +2290,23 @@
       ensureAudio();
       playOcularSfx('evolve', currentDotIndex());
     }
-    updateControlButtons();
+    syncModePills();
   });
 
   window.addEventListener('keydown', (e) => {
     if (IS_HEADLESS) return;
-    if (e.code === 'Space') {
+    if (e.code === 'Space') { e.preventDefault(); toggleAutoHold(); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); jumpToEye((currentDotIndex() + 1) % 14, !isAuto); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); jumpToEye((currentDotIndex() + 13) % 14, !isAuto); }
+    else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); replayAbility(); }
+    else if (e.key === 'b' || e.key === 'B') { e.preventDefault(); triggerBlink(); }
+    else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); triggerGlitchBurst(); }
+    else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); toggleCleanMode(); }
+    else if (e.key === 'm' || e.key === 'M') {
       e.preventDefault();
-      toggleAutoHold();
-    } else if (e.code === 'ArrowRight') {
-      e.preventDefault();
-      jumpToEye((currentDotIndex() + 1) % 14, !isAuto);
-    } else if (e.code === 'ArrowLeft') {
-      e.preventDefault();
-      jumpToEye((currentDotIndex() + 13) % 14, !isAuto);
-    } else if (e.key === 'g' || e.key === 'G') {
-      e.preventDefault();
-      triggerGlitchBurst();
-    } else if (e.key === 'h' || e.key === 'H') {
-      e.preventDefault();
-      toggleCleanMode();
+      soundOn = !soundOn;
+      if (soundOn) { ensureAudio(); playOcularSfx('evolve', currentDotIndex()); }
+      syncModePills();
     }
   });
 
@@ -2257,8 +2334,7 @@
     if (fxGlitchAge >= 0.0) {
       fxGlitchAge += rawDt;
       if (fxGlitchAge < 0.30) {
-        const decay = Math.pow(1.0 - fxGlitchAge / 0.30, 1.6);
-        fxGlitch = fxGlitchAmp * decay;
+        fxGlitch = fxGlitchAmp * Math.pow(1.0 - fxGlitchAge / 0.30, 1.6);
       } else {
         fxGlitchAge = -1.0;
       }
@@ -2275,7 +2351,10 @@
       st = computeState(autoT);
     } else {
       holdElapsed += dt;
-      const holdSpeed = (holdDot === 6) ? 110.0 : (holdDot === 8) ? 95.0 : 140.0;
+      let holdSpeed = (holdDot === 6) ? 110.0 : (holdDot === 8) ? 95.0 : 140.0;
+      if ((holdDot === 1 || holdDot === 2 || holdDot === 3) && holdElapsed < 0.75) {
+        holdSpeed = mix(540.0, 155.0, easeInOutCubic(holdElapsed / 0.75));
+      }
       holdRot += holdSpeed * DEG * dt;
       st = computeHoldState(holdDot, holdElapsed, holdRot, liveTime);
     }
@@ -2288,8 +2367,7 @@
     const pointerIdle = (nowMs - lastPointerMs) / 1000.0;
     const pointerActive = isPointerDown || pointerIdle < 2.0;
     const targetBlend = pointerActive ? 1.0 : 0.0;
-    const blendRate = pointerActive ? 12.0 : 3.5;
-    pointerBlend += (targetBlend - pointerBlend) * (1.0 - Math.exp(-dt * blendRate));
+    pointerBlend += (targetBlend - pointerBlend) * (1.0 - Math.exp(-dt * (pointerActive ? 12.0 : 3.5)));
 
     st.yaw = mix(st.yaw, pointerYaw, pointerBlend);
     st.pitch = mix(st.pitch, pointerPitch, pointerBlend);
@@ -2311,7 +2389,7 @@
     new Promise(r => setTimeout(r, fontWaitMs))
   ]).then(() => {
     atlasTex = buildGlyphAtlasTexture();
-    updateControlButtons();
+    syncModePills();
     window.renderAt(0.0);
     window.__ready = true;
     if (!IS_HEADLESS) {

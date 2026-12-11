@@ -1,0 +1,50 @@
+{
+  "playMode": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "Play Mode",
+    "items": [
+      "Auto-Cycle All 14 Eyes",
+      "Lock Single Eye"
+    ]
+  },
+  "selectedEye": {
+    "type": "dropdown",
+    "value": 3,
+    "text": "Locked Eye",
+    "items": [
+      "1-Tomoe Sharingan",
+      "2-Tomoe Sharingan",
+      "3-Tomoe Sharingan",
+      "Mangekyo · Itachi",
+      "Mangekyo · Obito & Kakashi",
+      "Eternal Mangekyo · Sasuke",
+      "Eternal Mangekyo · Madara",
+      "Byakugan",
+      "Tenseigan",
+      "Toad Sage Mode",
+      "Kurama Mode",
+      "Six Paths Sage + Kurama",
+      "Rinnegan",
+      "Rinne Sharingan"
+    ]
+  },
+  "clickEvolves": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Click Wallpaper to Evolve Eye"
+  },
+  "cursorTracking": {
+    "type": "checkbox",
+    "value": true,
+    "text": "3D Mouse Gaze Tracking"
+  },
+  "spinSpeed": {
+    "type": "slider",
+    "min": 0.2,
+    "max": 2.5,
+    "step": 0.1,
+    "value": 1.0,
+    "text": "Spin Speed"
+  }
+}

@@ -39,7 +39,6 @@
   const CELL_BASE_W = 8.0, CELL_BASE_H = 1920 / 135;
   const LOOP_DUR = 32.0;
 
-  // Pure 7-bit ASCII density ramp (15 levels) + 4 directional edge glyphs
   const DENSITY_GLYPHS = [' ', '.', ':', ';', 'i', '+', '=', 'c', 'x', 'o', 'X', '0', '8', '%', '@'];
   const EDGE_GLYPHS = ['-', '/', '|', '\\'];
   const ALL_GLYPHS = DENSITY_GLYPHS.concat(EDGE_GLYPHS); // 19 glyphs
@@ -55,7 +54,6 @@
   });
   if (!gl) throw new Error('WebGL2 unavailable');
 
-  // --- 1. Build 4x Supersampled Glyph Atlas ---
   function buildGlyphAtlasTexture() {
     const ss = 4;
     const gw = Math.round(CELL_BASE_W * ss);
@@ -151,7 +149,6 @@
     gl_Position = vec4(aPos, 0.0, 1.0);
   }`;
 
-  // --- 2. Pass 1: Analytic 3D Eyeball + All 14 Canon Naruto Eyes (Clean Dead-Center Wallpaper Space) ---
   const SCENE_FS = `#version 300 es
   precision highp float;
   in vec2 vUv;
@@ -943,10 +940,7 @@
   const uBlur = getUniforms(progBlur, ['uTex', 'uDir']);
   const uComp = getUniforms(progComp, ['uAscii', 'uBloom', 'uRes', 'uGrid', 'uAuraTint', 'uBloomGain', 'uGlitch', 'uTime']);
 
-  let fboScene = null;
-  let fboAscii = null;
-  let fboBloomA = null;
-  let fboBloomB = null;
+  let fboScene = null, fboAscii = null, fboBloomA = null, fboBloomB = null;
 
   function resizeViewport() {
     const vw = Math.max(240, document.documentElement.clientWidth || window.innerWidth);
@@ -960,8 +954,7 @@
       rw = Math.round(rw * k);
       rh = Math.round(rh * k);
     }
-    W = rw;
-    H = rh;
+    W = rw; H = rh;
     const cellW = (W > H)
       ? Math.max(7.0, Math.min(10.0, H / 135))
       : Math.max(4.5, Math.min(10.0, W / 120));
@@ -971,12 +964,7 @@
 
     canvas.width = W;
     canvas.height = H;
-
-    destroyFBO(fboScene);
-    destroyFBO(fboAscii);
-    destroyFBO(fboBloomA);
-    destroyFBO(fboBloomB);
-
+    destroyFBO(fboScene); destroyFBO(fboAscii); destroyFBO(fboBloomA); destroyFBO(fboBloomB);
     fboScene = makeFBO(W, H);
     fboAscii = makeFBO(W, H);
     fboBloomA = makeFBO(Math.max(64, W >> 1), Math.max(64, H >> 1));
@@ -1013,20 +1001,17 @@
     let w = 135.0;
     if (t >= 3.85 && t < 4.85) {
       const u = t - 3.85;
-      if (u < 0.45) w = mix(130.0, 540.0, easeInOutCubic(u / 0.45));
-      else w = mix(540.0, 165.0, easeInOutCubic((u - 0.45) / 0.55));
+      w = (u < 0.45) ? mix(130.0, 540.0, easeInOutCubic(u / 0.45)) : mix(540.0, 165.0, easeInOutCubic((u - 0.45) / 0.55));
     } else if (t >= 4.85 && t < 6.15) {
       w = mix(165.0, 140.0, easeInOutCubic((t - 4.85) / 1.30));
     } else if (t >= 6.15 && t < 7.15) {
       const u = t - 6.15;
-      if (u < 0.45) w = mix(140.0, 540.0, easeInOutCubic(u / 0.45));
-      else w = mix(540.0, 175.0, easeInOutCubic((u - 0.45) / 0.55));
+      w = (u < 0.45) ? mix(140.0, 540.0, easeInOutCubic(u / 0.45)) : mix(540.0, 175.0, easeInOutCubic((u - 0.45) / 0.55));
     } else if (t >= 7.15 && t < 8.55) {
       w = mix(175.0, 150.0, easeInOutCubic((t - 7.15) / 1.40));
     } else if (t >= 8.55 && t < 9.55) {
       const u = t - 8.55;
-      if (u < 0.38) w = mix(150.0, 560.0, easeInOutCubic(u / 0.38));
-      else w = mix(560.0, 160.0, easeInOutCubic((u - 0.38) / 0.62));
+      w = (u < 0.38) ? mix(150.0, 560.0, easeInOutCubic(u / 0.38)) : mix(560.0, 160.0, easeInOutCubic((u - 0.38) / 0.62));
     } else if (t >= 9.55 && t < 16.45) {
       w = 140.0;
     } else if (t >= 16.45 && t < 18.95) {
@@ -1045,8 +1030,7 @@
     for (let i = 1; i <= INT_N; i++) {
       const t0 = (i - 1) * INT_DT;
       const t1 = i * INT_DT;
-      const wAvg = 0.5 * (omegaDegPerSec(t0) + omegaDegPerSec(t1)) * DEG;
-      acc += wAvg * INT_DT;
+      acc += 0.5 * (omegaDegPerSec(t0) + omegaDegPerSec(t1)) * DEG * INT_DT;
       THETA_TABLE[i] = acc;
     }
     const turns = 4 * Math.round(acc / (4 * TAU));
@@ -1069,10 +1053,7 @@
 
   function saccadePulse(t, tStart, tHoldEnd, tReturnEnd, targetVal) {
     if (t <= tStart || t >= tReturnEnd) return 0.0;
-    if (t < tStart + 0.24) {
-      const u = (t - tStart) / 0.24;
-      return targetVal * (1.0 - Math.pow(1.0 - u, 3.5));
-    }
+    if (t < tStart + 0.24) return targetVal * (1.0 - Math.pow(1.0 - (t - tStart) / 0.24, 3.5));
     if (t <= tHoldEnd) return targetVal;
     return targetVal * (1.0 - easeInOutCubic((t - tHoldEnd) / (tReturnEnd - tHoldEnd)));
   }
@@ -1084,6 +1065,32 @@
     { t0: 21.55, dot: 8 }, { t0: 24.05, dot: 9 }, { t0: 26.55, dot: 10 }, { t0: 27.40, dot: 11 },
     { t0: 29.25, dot: 12 }, { t0: 31.15, dot: 13 }
   ];
+
+  const EYE_SLUGS = {
+    '0': 0, '1-tomoe': 0, 'tomoe1': 0, '1tomoe': 0, '1-tomoe sharingan': 0,
+    '1': 1, '2-tomoe': 1, 'tomoe2': 1, '2tomoe': 1, '2-tomoe sharingan': 1,
+    '2': 2, '3-tomoe': 2, 'tomoe3': 2, '3tomoe': 2, '3-tomoe sharingan': 2,
+    '3': 3, 'itachi': 3, 'mangekyo · itachi': 3,
+    '4': 4, 'kamui': 4, 'obito': 4, 'kakashi': 4, 'mangekyo · obito & kakashi': 4,
+    '5': 5, 'sasuke': 5, 'eternal mangekyo · sasuke': 5,
+    '6': 6, 'madara': 6, 'eternal mangekyo · madara': 6,
+    '7': 7, 'byakugan': 7,
+    '8': 8, 'tenseigan': 8,
+    '9': 9, 'sage': 9, 'toad': 9, 'toad-sage': 9, 'toad sage mode': 9,
+    '10': 10, 'kurama': 10, 'kurama mode': 10,
+    '11': 11, 'sixpaths': 11, 'six-paths': 11, 'six paths sage + kurama': 11,
+    '12': 12, 'rinnegan': 12,
+    '13': 13, 'rinnesharingan': 13, 'rinne-sharingan': 13, 'kaguya': 13, 'rinne sharingan': 13
+  };
+
+  function resolveEyeParam(raw) {
+    if (raw === null || raw === undefined || raw === '') return -1;
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      return (raw >= 0 && raw < 14) ? Math.floor(raw) : -1;
+    }
+    const key = String(raw).trim().toLowerCase();
+    return (key in EYE_SLUGS) ? EYE_SLUGS[key] : -1;
+  }
 
   function themeForEyeMode(eyeMode) {
     let darkTint = [0.11, 0.015, 0.025];
@@ -1124,22 +1131,15 @@
 
     const squint = smoothstep(7.35, 7.55, t) * (1.0 - smoothstep(7.95, 8.20, t));
 
-    let eyeMode = 9;
-    let tomoeCount = 3.0;
-    let mangekyo = 0.0;
-    let wake = 0.0;
-    let tearProg = 0.0;
-    let crossExt = 0.0;
-    let byakuganSpread = 0.0;
-    let byakuganPulse = 0.0;
+    let eyeMode = 9, tomoeCount = 3.0, mangekyo = 0.0, wake = 0.0;
+    let tearProg = 0.0, crossExt = 0.0, byakuganSpread = 0.0, byakuganPulse = 0.0;
 
     if (t < 1.55) {
       eyeMode = 9;
     } else if (t < 11.25) {
       eyeMode = 0;
-      if (t < 3.85) {
-        tomoeCount = 1.0;
-      } else if (t < 6.15) {
+      if (t < 3.85) tomoeCount = 1.0;
+      else if (t < 6.15) {
         const u = t - 3.85;
         tomoeCount = 1.0 + easeInOutCubic((u - 0.25) / 0.55);
         wake = Math.sin(Math.PI * clamp01((u - 0.08) / 0.72));
@@ -1152,44 +1152,30 @@
         mangekyo = easeInOutCubic((t - 8.55) / 0.70);
         if (t >= 9.35) tearProg = clamp01((t - 9.35) / 1.85);
       }
-    } else if (t < 13.75) {
-      eyeMode = 1;
-    } else if (t < 16.45) {
-      eyeMode = 2;
-    } else if (t < 18.95) {
-      eyeMode = 3;
-    } else if (t < 21.55) {
+    } else if (t < 13.75) eyeMode = 1;
+    else if (t < 16.45) eyeMode = 2;
+    else if (t < 18.95) eyeMode = 3;
+    else if (t < 21.55) {
       eyeMode = 4;
       if (t >= 19.22) byakuganSpread = easeOutCubic((t - 19.22) / 0.68);
       if (t >= 19.90) byakuganPulse = smoothstep(19.90, 20.15, t);
-    } else if (t < 24.05) {
-      eyeMode = 5;
-    } else if (t < 26.55) {
-      eyeMode = 6;
-    } else if (t < 29.25) {
+    } else if (t < 24.05) eyeMode = 5;
+    else if (t < 26.55) eyeMode = 6;
+    else if (t < 29.25) {
       eyeMode = 7;
       if (t >= 27.40) crossExt = easeOutCubic((t - 27.40) / 0.42);
-    } else if (t < 31.15) {
-      eyeMode = 8;
-    } else {
-      eyeMode = 9;
-    }
+    } else if (t < 31.15) eyeMode = 8;
+    else eyeMode = 9;
 
     const rot = getTheta(t);
 
     const shockTriggers = [
-      { t0: 1.56, tint: [1.0, 0.14, 0.22] },
-      { t0: 3.85, tint: [1.0, 0.14, 0.22] },
-      { t0: 6.15, tint: [1.0, 0.14, 0.22] },
-      { t0: 8.65, tint: [1.0, 0.12, 0.20] },
-      { t0: 11.26, tint: [1.0, 0.14, 0.22] },
-      { t0: 13.76, tint: [1.0, 0.14, 0.22] },
-      { t0: 16.46, tint: [1.0, 0.14, 0.22] },
-      { t0: 19.26, tint: [0.86, 0.78, 1.0] },
-      { t0: 21.56, tint: [0.22, 0.78, 1.0] },
-      { t0: 24.06, tint: [0.98, 0.65, 0.08] },
-      { t0: 27.40, tint: [1.0, 0.78, 0.18] },
-      { t0: 29.26, tint: [0.74, 0.52, 0.98] },
+      { t0: 1.56, tint: [1.0, 0.14, 0.22] }, { t0: 3.85, tint: [1.0, 0.14, 0.22] },
+      { t0: 6.15, tint: [1.0, 0.14, 0.22] }, { t0: 8.65, tint: [1.0, 0.12, 0.20] },
+      { t0: 11.26, tint: [1.0, 0.14, 0.22] }, { t0: 13.76, tint: [1.0, 0.14, 0.22] },
+      { t0: 16.46, tint: [1.0, 0.14, 0.22] }, { t0: 19.26, tint: [0.86, 0.78, 1.0] },
+      { t0: 21.56, tint: [0.22, 0.78, 1.0] }, { t0: 24.06, tint: [0.98, 0.65, 0.08] },
+      { t0: 27.40, tint: [1.0, 0.78, 0.18] }, { t0: 29.26, tint: [0.74, 0.52, 0.98] },
       { t0: 31.16, tint: [1.0, 0.14, 0.22] }
     ];
     const activeShocks = [];
@@ -1203,20 +1189,13 @@
     const bloomPulse = 0.22 + 0.12 * Math.sin((t / LOOP_DUR) * TAU * 8.0) + (mangekyo * 0.25);
 
     const glitch = Math.max(
-      glitchBurst(t, 1.56, 0.14, 0.55),
-      glitchBurst(t, 4.12, 0.20, 0.72),
-      glitchBurst(t, 6.42, 0.20, 0.72),
-      glitchBurst(t, 8.62, 0.28, 1.00),
-      glitchBurst(t, 11.27, 0.16, 0.78),
-      glitchBurst(t, 13.77, 0.16, 0.78),
-      glitchBurst(t, 16.47, 0.16, 0.78),
-      glitchBurst(t, 19.26, 0.18, 0.68),
-      glitchBurst(t, 21.57, 0.15, 0.62),
-      glitchBurst(t, 24.07, 0.15, 0.62),
-      glitchBurst(t, 26.57, 0.15, 0.62),
-      glitchBurst(t, 27.42, 0.22, 0.88),
-      glitchBurst(t, 29.27, 0.16, 0.72),
-      glitchBurst(t, 31.17, 0.30, 0.95)
+      glitchBurst(t, 1.56, 0.14, 0.55), glitchBurst(t, 4.12, 0.20, 0.72),
+      glitchBurst(t, 6.42, 0.20, 0.72), glitchBurst(t, 8.62, 0.28, 1.00),
+      glitchBurst(t, 11.27, 0.16, 0.78), glitchBurst(t, 13.77, 0.16, 0.78),
+      glitchBurst(t, 16.47, 0.16, 0.78), glitchBurst(t, 19.26, 0.18, 0.68),
+      glitchBurst(t, 21.57, 0.15, 0.62), glitchBurst(t, 24.07, 0.15, 0.62),
+      glitchBurst(t, 26.57, 0.15, 0.62), glitchBurst(t, 27.42, 0.22, 0.88),
+      glitchBurst(t, 29.27, 0.16, 0.72), glitchBurst(t, 31.17, 0.30, 0.95)
     );
 
     return {
@@ -1226,29 +1205,36 @@
   }
 
   function computeHoldState(dotIdx, elapsed, rotAngle, liveTime) {
-    let eyeMode = 9, tomoeCount = 3.0, mangekyo = 0.0, tearProg = 0.0, crossExt = 0.0;
-    let byakuganSpread = 0.0, byakuganPulse = 0.0;
+    let eyeMode = 9, tomoeCount = 3.0, mangekyo = 0.0, wake = 0.0;
+    let tearProg = 0.0, crossExt = 0.0, byakuganSpread = 0.0, byakuganPulse = 0.0;
 
-    if (dotIdx === 0) { eyeMode = 0; tomoeCount = 1.0; }
-    else if (dotIdx === 1) { eyeMode = 0; tomoeCount = 2.0; }
-    else if (dotIdx === 2) { eyeMode = 0; tomoeCount = 3.0; }
-    else if (dotIdx === 3) {
+    if (dotIdx === 0) {
+      eyeMode = 0; tomoeCount = 1.0;
+    } else if (dotIdx === 1) {
+      eyeMode = 0;
+      tomoeCount = 1.0 + easeInOutCubic(clamp01((elapsed - 0.12) / 0.52));
+      wake = Math.sin(Math.PI * clamp01(elapsed / 0.72));
+    } else if (dotIdx === 2) {
+      eyeMode = 0;
+      tomoeCount = 2.0 + easeInOutCubic(clamp01((elapsed - 0.12) / 0.52));
+      wake = Math.sin(Math.PI * clamp01(elapsed / 0.72));
+    } else if (dotIdx === 3) {
       eyeMode = 0; tomoeCount = 3.0;
-      mangekyo = easeInOutCubic(clamp01(elapsed / 0.55));
-      tearProg = clamp01((elapsed - 0.45) / 1.75);
+      mangekyo = easeInOutCubic(clamp01(elapsed / 0.65));
+      tearProg = clamp01((elapsed - 0.60) / 1.75);
     }
     else if (dotIdx === 4) eyeMode = 1;
     else if (dotIdx === 5) eyeMode = 2;
     else if (dotIdx === 6) eyeMode = 3;
     else if (dotIdx === 7) {
       eyeMode = 4;
-      byakuganSpread = easeOutCubic(clamp01((elapsed - 0.10) / 0.65));
-      byakuganPulse = smoothstep(0.75, 1.0, elapsed);
+      byakuganSpread = easeOutCubic(clamp01((elapsed - 0.14) / 0.68));
+      byakuganPulse = smoothstep(0.82, 1.08, elapsed);
     }
     else if (dotIdx === 8) eyeMode = 5;
     else if (dotIdx === 9) eyeMode = 6;
     else if (dotIdx === 10) { eyeMode = 7; crossExt = 0.0; }
-    else if (dotIdx === 11) { eyeMode = 7; crossExt = easeOutCubic(clamp01((elapsed - 0.08) / 0.40)); }
+    else if (dotIdx === 11) { eyeMode = 7; crossExt = easeOutCubic(clamp01((elapsed - 0.12) / 0.42)); }
     else if (dotIdx === 12) eyeMode = 8;
     else eyeMode = 9;
 
@@ -1257,7 +1243,7 @@
 
     return {
       t: liveTime, blink: 0.0, yaw: 0.0, pitch: 0.006 * Math.sin(liveTime * 1.57), squint: 0.0,
-      eyeMode, tomoeCount, rot: rotAngle, wake: 0.0, mangekyo, tearProg, crossExt,
+      eyeMode, tomoeCount, rot: rotAngle, wake, mangekyo, tearProg, crossExt,
       byakuganSpread, byakuganPulse, glitch: 0.0, bloomPulse,
       activeShocks: [
         { age: -1.0, str: 0.0, tint: auraTint },
@@ -1361,10 +1347,24 @@
     renderState(computeState(rawT), true);
   };
 
-  // Optional silent Lively Wallpaper hook
-  window.livelyPropertyListener = function() {};
+  // --- Configuration State (URL params + LivelyProperties.json) ---
+  const urlEye = resolveEyeParam(PARAMS.get('eye'));
+  const forceCycle = PARAMS.get('cycle') === '1';
 
-  // Optional pure-JS WebAudio SFX (toggled via M key)
+  let cfgSelectedEye = (urlEye >= 0) ? urlEye : 3;
+  let cfgClickEvolves = PARAMS.get('click') !== '0';
+  let cfgCursorTracking = PARAMS.get('track') !== '0';
+  let cfgSpinSpeed = clamp(Number(PARAMS.get('speed')) || 1.0, 0.2, 2.5);
+
+  let isAuto = (urlEye >= 0 && !forceCycle) ? false : true;
+  let autoT = 0.0;
+  let holdDot = (urlEye >= 0) ? urlEye : 3;
+  let holdElapsed = 0.0;
+  let holdRot = 0.0;
+  let liveTime = 0.0;
+  let autoRotAccum = 0.0;
+  let lastAutoTheta = 0.0;
+
   let soundOn = false;
   let audioCtx = null;
   function ensureAudio() {
@@ -1421,13 +1421,6 @@
     }
   }
 
-  let isAuto = true;
-  let autoT = 0.0;
-  let holdDot = 0;
-  let holdElapsed = 0.0;
-  let holdRot = 0.0;
-  let liveTime = 0.0;
-
   let pointerTargetYaw = 0.0, pointerTargetPitch = 0.0;
   let pointerYaw = 0.0, pointerPitch = 0.0, pointerBlend = 0.0;
   let pointerTargetSquint = 0.0, pointerSquint = 0.0;
@@ -1446,11 +1439,14 @@
     return 0;
   }
 
+  function auraTintForDot(dotIdx) {
+    const modeMap = [0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9];
+    return themeForEyeMode(modeMap[dotIdx]).auraTint;
+  }
+
   function applyEyeSwap(dotIdx, pauseOnEye) {
     const seg = EYE_SEGMENTS[dotIdx];
-    const modeMap = [0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9];
-    const { auraTint } = themeForEyeMode(modeMap[dotIdx]);
-    fxShock = { age: 0.0, tint: auraTint };
+    fxShock = { age: 0.0, tint: auraTintForDot(dotIdx) };
     if (pauseOnEye) {
       isAuto = false;
       holdDot = dotIdx;
@@ -1459,6 +1455,7 @@
     } else {
       isAuto = true;
       autoT = seg.t0 + 0.16;
+      lastAutoTheta = getTheta(autoT);
     }
   }
 
@@ -1468,8 +1465,8 @@
     if (pauseOnEye) {
       if (isAuto) {
         holdDot = prevDot;
-        holdElapsed = 1.0;
-        holdRot = getTheta(autoT);
+        holdElapsed = 1.2;
+        holdRot = autoRotAccum;
       }
       isAuto = false;
     } else {
@@ -1484,11 +1481,9 @@
 
   function triggerGlitchBurst() {
     const dot = currentDotIndex();
-    const modeMap = [0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9];
-    const { auraTint } = themeForEyeMode(modeMap[dot]);
     fxGlitchAge = 0.0;
     fxGlitchAmp = 1.0;
-    fxShock = { age: 0.0, tint: auraTint };
+    fxShock = { age: 0.0, tint: auraTintForDot(dot) };
     playOcularSfx('glitch', dot);
   }
 
@@ -1497,12 +1492,49 @@
       holdDot = currentDotIndex();
       isAuto = false;
       holdElapsed = 1.2;
-      holdRot = getTheta(autoT);
+      holdRot = autoRotAccum;
     } else {
       isAuto = true;
       autoT = EYE_SEGMENTS[holdDot].t0 + 0.35;
+      lastAutoTheta = getTheta(autoT);
     }
   }
+
+  // Native Lively Wallpaper Customize menu listener
+  window.livelyPropertyListener = function(name, val) {
+    if (name === 'playMode') {
+      const lockMode = (val === 1 || val === '1' || String(val).toLowerCase().includes('lock'));
+      if (lockMode) {
+        jumpToEye(cfgSelectedEye, true);
+      } else if (!isAuto) {
+        isAuto = true;
+        autoT = EYE_SEGMENTS[holdDot].t0 + 0.25;
+        lastAutoTheta = getTheta(autoT);
+        fxShock = { age: 0.0, tint: auraTintForDot(holdDot) };
+      }
+    } else if (name === 'selectedEye') {
+      const idx = resolveEyeParam(val);
+      if (idx >= 0) {
+        cfgSelectedEye = idx;
+        if (!isAuto) {
+          jumpToEye(cfgSelectedEye, true);
+        }
+      }
+    } else if (name === 'clickEvolves') {
+      cfgClickEvolves = Boolean(val);
+    } else if (name === 'cursorTracking') {
+      cfgCursorTracking = Boolean(val);
+      if (!cfgCursorTracking) {
+        pointerTargetYaw = 0.0;
+        pointerTargetPitch = 0.0;
+        pointerTargetSquint = 0.0;
+        lastPointerMs = -1e9;
+      }
+    } else if (name === 'spinSpeed') {
+      const sp = Number(val);
+      if (Number.isFinite(sp)) cfgSpinSpeed = clamp(sp, 0.2, 2.5);
+    }
+  };
 
   function interactiveBlinkEnv(age) {
     if (age < 0 || age > 0.21) return 0.0;
@@ -1512,6 +1544,7 @@
   }
 
   function updatePointerFromEvent(e) {
+    if (!cfgCursorTracking) return;
     const vw = window.innerWidth || 1;
     const vh = window.innerHeight || 1;
     const eyeX = vw * 0.5;
@@ -1542,7 +1575,7 @@
     if (IS_HEADLESS) return;
     const wasDown = isPointerDown;
     isPointerDown = false;
-    if (wasDown && e.target === canvas) {
+    if (cfgClickEvolves && wasDown && e.target === canvas) {
       if (Math.hypot(e.clientX - downX, e.clientY - downY) < 10) {
         jumpToEye((currentDotIndex() + 1) % 14, !isAuto);
       }
@@ -1555,6 +1588,13 @@
     if (e.code === 'Space') { e.preventDefault(); toggleAutoHold(); }
     else if (e.code === 'ArrowRight') { e.preventDefault(); jumpToEye((currentDotIndex() + 1) % 14, !isAuto); }
     else if (e.code === 'ArrowLeft') { e.preventDefault(); jumpToEye((currentDotIndex() + 13) % 14, !isAuto); }
+    else if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      const dot = currentDotIndex();
+      fxShock = { age: 0.0, tint: auraTintForDot(dot) };
+      if (isAuto) autoT = EYE_SEGMENTS[dot].t0 + 0.02;
+      else holdElapsed = 0.0;
+    }
     else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); triggerGlitchBurst(); }
     else if (e.key === 'm' || e.key === 'M') {
       e.preventDefault();
@@ -1585,11 +1625,8 @@
     let fxGlitch = 0.0;
     if (fxGlitchAge >= 0.0) {
       fxGlitchAge += rawDt;
-      if (fxGlitchAge < 0.30) {
-        fxGlitch = fxGlitchAmp * Math.pow(1.0 - fxGlitchAge / 0.30, 1.6);
-      } else {
-        fxGlitchAge = -1.0;
-      }
+      if (fxGlitchAge < 0.30) fxGlitch = fxGlitchAmp * Math.pow(1.0 - fxGlitchAge / 0.30, 1.6);
+      else fxGlitchAge = -1.0;
     }
 
     if (fxShock) {
@@ -1599,12 +1636,22 @@
 
     let st;
     if (isAuto) {
+      const prevT = autoT;
       autoT = (autoT + dt) % LOOP_DUR;
+      const thNow = getTheta(autoT);
+      let dTheta = thNow - lastAutoTheta;
+      if (autoT < prevT) dTheta += THETA_TABLE[INT_N];
+      lastAutoTheta = thNow;
+      autoRotAccum += dTheta * cfgSpinSpeed;
       st = computeState(autoT);
+      st.rot = autoRotAccum;
     } else {
       holdElapsed += dt;
-      const holdSpeed = (holdDot === 6) ? 110.0 : (holdDot === 8) ? 95.0 : 140.0;
-      holdRot += holdSpeed * DEG * dt;
+      let holdSpeed = (holdDot === 6) ? 110.0 : (holdDot === 8) ? 95.0 : 140.0;
+      if ((holdDot === 1 || holdDot === 2 || holdDot === 3) && holdElapsed < 0.75) {
+        holdSpeed = mix(540.0, 155.0, easeInOutCubic(holdElapsed / 0.75));
+      }
+      holdRot += holdSpeed * cfgSpinSpeed * DEG * dt;
       st = computeHoldState(holdDot, holdElapsed, holdRot, liveTime);
     }
 
@@ -1614,7 +1661,7 @@
     pointerSquint += (pointerTargetSquint - pointerSquint) * (1.0 - Math.exp(-dt * 10.0));
 
     const pointerIdle = (nowMs - lastPointerMs) / 1000.0;
-    const pointerActive = isPointerDown || pointerIdle < 2.0;
+    const pointerActive = cfgCursorTracking && (isPointerDown || pointerIdle < 2.0);
     const targetBlend = pointerActive ? 1.0 : 0.0;
     pointerBlend += (targetBlend - pointerBlend) * (1.0 - Math.exp(-dt * (pointerActive ? 12.0 : 3.5)));
 
@@ -1633,7 +1680,13 @@
   }
 
   atlasTex = buildGlyphAtlasTexture();
-  window.renderAt(0.0);
+  if (IS_HEADLESS) {
+    window.renderAt(0.0);
+  } else if (!isAuto) {
+    renderState(computeHoldState(holdDot, 0.0, 0.0, 0.0), true);
+  } else {
+    window.renderAt(0.0);
+  }
   window.__ready = true;
   if (!IS_HEADLESS) {
     requestAnimationFrame(tickLoop);
