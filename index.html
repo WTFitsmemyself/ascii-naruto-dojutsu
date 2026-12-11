@@ -15,9 +15,6 @@
     height: 100dvh;
     overflow: hidden;
     background: #030407;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -28,40 +25,46 @@
     --accent-wash: rgba(255, 36, 60, 0.12);
   }
 
-  .stage {
-    position: relative;
-    width: 1080px;
-    height: 1920px;
-    flex-shrink: 0;
-    transform: scale(var(--stage-scale, 1));
-    transform-origin: center center;
-    touch-action: none;
-  }
-
   #gl {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    width: 1080px;
-    height: 1920px;
+    width: 100vw;
+    height: 100dvh;
     display: block;
     cursor: pointer;
     touch-action: none;
   }
 
-  /* Minimal Frameless Editorial Cinema HUD */
+  /* Responsive Editorial Cinema HUD */
   .ui-layer {
-    position: absolute;
+    position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 10;
+    transition: opacity 220ms ease;
+  }
+
+  body.clean-mode .ui-layer {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.clean-mode .ed-bottom,
+  body.clean-mode .ed-tick,
+  body.clean-mode .ed-ctrl-btn {
+    pointer-events: none !important;
+  }
+
+  body.wallpaper-mode .ui-layer {
+    display: none !important;
   }
 
   .ed-top-idx {
-    position: absolute;
-    top: 132px;
-    left: 120px;
+    position: fixed;
+    top: clamp(18px, 3.2vh, 36px);
+    left: clamp(20px, 4vw, 48px);
     font-family: "JetBrains Mono", monospace;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.14em;
     color: #cbd5e1;
@@ -69,16 +72,17 @@
   }
 
   .ed-bottom {
-    position: absolute;
-    top: 1478px;
-    left: 120px;
-    width: 840px;
+    position: fixed;
+    bottom: clamp(18px, 3.2vh, 32px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(720px, calc(100vw - 40px));
     pointer-events: auto;
   }
 
   .ed-stage {
     position: relative;
-    height: 112px;
+    height: clamp(80px, 10.5vh, 100px);
     overflow: hidden;
     pointer-events: none;
   }
@@ -95,9 +99,9 @@
   .ed-eyebrow {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 12.5px;
+    font-size: clamp(10px, 1.3vw, 12px);
     font-weight: 500;
     letter-spacing: 0.18em;
     color: #94a3b8;
@@ -105,18 +109,19 @@
   }
 
   .ed-rule-accent {
-    width: 28px;
+    width: 24px;
     height: 2px;
     background: var(--accent);
+    flex-shrink: 0;
   }
 
   .ed-title-row {
-    margin-top: 8px;
+    margin-top: 6px;
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 16px;
     width: 100%;
   }
 
@@ -124,17 +129,19 @@
     flex: 1;
     min-width: 0;
     font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 36px;
+    font-size: clamp(20px, 3.4vw, 32px);
     font-weight: 800;
     letter-spacing: -0.035em;
     color: #f8fafc;
     line-height: 1.08;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .ed-kanji {
     font-family: "Noto Sans JP", sans-serif;
-    font-size: 40px;
+    font-size: clamp(22px, 3.6vw, 34px);
     font-weight: 700;
     line-height: 1.0;
     letter-spacing: 0.04em;
@@ -147,17 +154,19 @@
   }
 
   .ed-sub {
-    margin-top: 7px;
+    margin-top: 5px;
     font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 16.5px;
+    font-size: clamp(12.5px, 1.8vw, 15px);
     font-weight: 500;
     color: #94a3b8;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* Interactive 14-Stage Editorial Timeline */
   .ed-timeline {
-    margin-top: 11px;
+    margin-top: 10px;
     position: relative;
     height: 24px;
     display: flex;
@@ -240,15 +249,16 @@
 
   /* Minimal Micro Control Line (hidden in ?headless=1) */
   .ed-controls {
-    margin-top: 12px;
+    margin-top: 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 6px 14px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: clamp(9.5px, 1.3vw, 11px);
     font-weight: 500;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     color: #64748b;
     text-transform: uppercase;
   }
@@ -257,7 +267,7 @@
   .ed-ctrl-right {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     white-space: nowrap;
   }
 
@@ -284,55 +294,79 @@
     opacity: 0.45;
   }
 
-  body.headless .ed-controls {
-    display: none;
+  /* Exact 1080x1920 Portrait Lock for ?headless=1 Deterministic Capture */
+  body.headless,
+  body.headless #gl {
+    width: 1080px;
+    height: 1920px;
   }
+  body.headless .ed-top-idx {
+    top: 132px;
+    left: 120px;
+    font-size: 12.5px;
+  }
+  body.headless .ed-bottom {
+    top: 1478px;
+    bottom: auto;
+    left: 120px;
+    transform: none;
+    width: 840px;
+  }
+  body.headless .ed-stage { height: 112px; }
+  body.headless .ed-eyebrow { font-size: 12.5px; gap: 12px; }
+  body.headless .ed-rule-accent { width: 28px; }
+  body.headless .ed-title-row { margin-top: 8px; gap: 24px; }
+  body.headless .ed-title { font-size: 36px; }
+  body.headless .ed-kanji { font-size: 40px; }
+  body.headless .ed-sub { margin-top: 7px; font-size: 16.5px; }
+  body.headless .ed-timeline { margin-top: 11px; }
+  body.headless .ed-controls { display: none; }
 </style>
 </head>
 <body>
-<div class="stage" id="stage">
-  <canvas id="gl" width="1080" height="1920"></canvas>
+<canvas id="gl" width="1080" height="1920"></canvas>
 
-  <div class="ui-layer">
-    <div class="ed-top-idx" id="edTopIdx">14 — 14</div>
-    <div class="ed-bottom">
-      <div class="ed-stage">
-        <div class="ed-wrap" id="edWrapPrev" style="opacity:0">
-          <div class="ed-eyebrow"><span class="ed-rule-accent"></span><span id="edEyePrev"></span></div>
-          <div class="ed-title-row">
-            <div class="ed-title" id="edTitlePrev"></div>
-            <div class="ed-kanji" id="edKanjiPrev"></div>
-          </div>
-          <div class="ed-sub" id="edSubPrev"></div>
+<div class="ui-layer" id="uiLayer">
+  <div class="ed-top-idx" id="edTopIdx">14 — 14</div>
+  <div class="ed-bottom">
+    <div class="ed-stage">
+      <div class="ed-wrap" id="edWrapPrev" style="opacity:0">
+        <div class="ed-eyebrow"><span class="ed-rule-accent"></span><span id="edEyePrev"></span></div>
+        <div class="ed-title-row">
+          <div class="ed-title" id="edTitlePrev"></div>
+          <div class="ed-kanji" id="edKanjiPrev"></div>
         </div>
-        <div class="ed-wrap" id="edWrapCurr">
-          <div class="ed-eyebrow"><span class="ed-rule-accent"></span><span id="edEyeCurr">14 / 14  ·  ŌTSUTSUKI · KAGUYA</span></div>
-          <div class="ed-title-row">
-            <div class="ed-title" id="edTitleCurr">Rinne Sharingan</div>
-            <div class="ed-kanji" id="edKanjiCurr" style="font-size:36px">輪廻写輪眼</div>
-          </div>
-          <div class="ed-sub" id="edSubCurr">Kaguya · Infinite Tsukuyomi</div>
-        </div>
+        <div class="ed-sub" id="edSubPrev"></div>
       </div>
-
-      <div class="ed-timeline" id="edTimeline">
-        <div class="ed-line"></div>
-        <div class="ed-ticks" id="edTicks"></div>
+      <div class="ed-wrap" id="edWrapCurr">
+        <div class="ed-eyebrow"><span class="ed-rule-accent"></span><span id="edEyeCurr">14 / 14  ·  ŌTSUTSUKI · KAGUYA</span></div>
+        <div class="ed-title-row">
+          <div class="ed-title" id="edTitleCurr">Rinne Sharingan</div>
+          <div class="ed-kanji" id="edKanjiCurr" style="font-size:36px">輪廻写輪眼</div>
+        </div>
+        <div class="ed-sub" id="edSubCurr">Kaguya · Infinite Tsukuyomi</div>
       </div>
+    </div>
 
-      <div class="ed-controls" id="edControls">
-        <div class="ed-ctrl-left">
-          <button type="button" class="ed-ctrl-btn is-on" id="btnMode">[AUTO]</button>
-          <span class="ed-ctrl-sep">·</span>
-          <span>CLICK EYE TO EVOLVE</span>
-          <span class="ed-ctrl-sep">·</span>
-          <span>MOVE TO TRACK</span>
-        </div>
-        <div class="ed-ctrl-right">
-          <button type="button" class="ed-ctrl-btn" id="btnGlitch">[GLITCH]</button>
-          <span class="ed-ctrl-sep">·</span>
-          <button type="button" class="ed-ctrl-btn" id="btnSound">[SOUND: OFF]</button>
-        </div>
+    <div class="ed-timeline" id="edTimeline">
+      <div class="ed-line"></div>
+      <div class="ed-ticks" id="edTicks"></div>
+    </div>
+
+    <div class="ed-controls" id="edControls">
+      <div class="ed-ctrl-left">
+        <button type="button" class="ed-ctrl-btn is-on" id="btnMode">[AUTO]</button>
+        <span class="ed-ctrl-sep">·</span>
+        <span>CLICK EYE TO EVOLVE</span>
+        <span class="ed-ctrl-sep">·</span>
+        <span>MOVE TO TRACK</span>
+      </div>
+      <div class="ed-ctrl-right">
+        <button type="button" class="ed-ctrl-btn" id="btnGlitch">[GLITCH]</button>
+        <span class="ed-ctrl-sep">·</span>
+        <button type="button" class="ed-ctrl-btn" id="btnClean">[CLEAN: H]</button>
+        <span class="ed-ctrl-sep">·</span>
+        <button type="button" class="ed-ctrl-btn" id="btnSound">[SOUND: OFF]</button>
       </div>
     </div>
   </div>
@@ -342,25 +376,25 @@
 (() => {
   const PARAMS = new URLSearchParams(window.location.search);
   const IS_HEADLESS = PARAMS.get('headless') === '1';
+  const IS_WALLPAPER_ENV = Boolean(
+    window.__WALLPAPER_MODE__ === true ||
+    PARAMS.get('wallpaper') === '1' ||
+    PARAMS.get('clean') === '1' ||
+    typeof window.wallpaperRegisterAudioListener === 'function' ||
+    typeof window.livelyCurrentTrack !== 'undefined' ||
+    navigator.userAgent.toLowerCase().includes('lively')
+  );
+
   if (IS_HEADLESS) document.body.classList.add('headless');
+  if (IS_WALLPAPER_ENV && !IS_HEADLESS) document.body.classList.add('wallpaper-mode');
 
-  const W = 1080, H = 1920;
-  const GRID_COLS = 135, GRID_ROWS = 135;
-  const CELL_W = W / GRID_COLS; // 8.0
-  const CELL_H = H / GRID_ROWS; // 14.2222...
+  let cleanMode = IS_WALLPAPER_ENV && !IS_HEADLESS;
+  if (cleanMode) document.body.classList.add('clean-mode');
+
+  let W = 1080, H = 1920;
+  let GRID_COLS = 135, GRID_ROWS = 135;
+  const CELL_BASE_W = 8.0, CELL_BASE_H = 1920 / 135; // 14.2222...
   const LOOP_DUR = 32.0;
-
-  // Logical 9:16 stage scaling so phone screens fill edge-to-edge and desktops center crisply
-  const stageEl = document.getElementById('stage');
-  function updateStageScale() {
-    const vw = document.documentElement.clientWidth || window.innerWidth;
-    const vh = document.documentElement.clientHeight || window.innerHeight;
-    const scale = Math.min(vw / W, vh / H);
-    stageEl.style.setProperty('--stage-scale', scale.toFixed(6));
-  }
-  updateStageScale();
-  window.addEventListener('resize', updateStageScale);
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', updateStageScale);
 
   // Pure 7-bit ASCII density ramp (15 levels) + 4 directional edge glyphs
   const DENSITY_GLYPHS = [' ', '.', ':', ';', 'i', '+', '=', 'c', 'x', 'o', 'X', '0', '8', '%', '@'];
@@ -381,8 +415,8 @@
   // --- 1. Build 4x Supersampled Glyph Atlas ---
   function buildGlyphAtlasTexture() {
     const ss = 4;
-    const gw = Math.round(CELL_W * ss); // 32
-    const gh = Math.round(CELL_H * ss); // 57
+    const gw = Math.round(CELL_BASE_W * ss); // 32
+    const gh = Math.round(CELL_BASE_H * ss); // 57
     const cols = ALL_GLYPHS.length;
     const c = document.createElement('canvas');
     c.width = gw * cols;
@@ -460,6 +494,11 @@
     }
     return { fbo, tex, w, h };
   }
+  function destroyFBO(obj) {
+    if (!obj) return;
+    gl.deleteFramebuffer(obj.fbo);
+    gl.deleteTexture(obj.tex);
+  }
 
   const QUAD_VS = `#version 300 es
   layout(location=0) in vec2 aPos;
@@ -470,17 +509,6 @@
   }`;
 
   // --- 2. Pass 1: Analytic 3D Eyeball + All 14 Canon Naruto Eyes ---
-  // Shader modes (uEyeMode 0..9):
-  //   0: Sharingan (Tomoe 1->2->3 -> Itachi Mangekyo morph via uTomoeCount, uMangekyo)
-  //   1: Kamui Mangekyo (Obito & Kakashi)
-  //   2: Sasuke Eternal Mangekyo (6-Point Atomic Star)
-  //   3: Madara Eternal Mangekyo (Straight Choku-Tomoe)
-  //   4: Byakugan (Pearlescent Lavender-White + Organic Socket Veins)
-  //   5: Tenseigan (Azure-Cyan 8-Petal Starburst)
-  //   6: Toad Sage Mode (White Sclera, Amber Iris, Sleek Horizontal Bar, Vermilion Eyeshadow)
-  //   7: Six Paths Sage + Kurama (Vertical Slit -> Golden + Cross)
-  //   8: Rinnegan (Uniform Pale Lavender + Black Concentric Rings)
-  //   9: Rinne Sharingan (Full Crimson Ripples + 9 Black Tomoe)
   const SCENE_FS = `#version 300 es
   precision highp float;
   in vec2 vUv;
@@ -491,6 +519,7 @@
   uniform vec2 uGaze;            // (yaw, pitch) in radians
   uniform float uBlink;          // 0 open .. 1 opaque upper-lid seal
   uniform float uSquint;         // 0 .. 1
+  uniform float uCleanMode;      // 1.0 = centered wallpaper/clean, 0.0 = HUD offset
   uniform int uEyeMode;          // 0..9 active canon eye
   uniform float uTomoeCount;     // 1.0 .. 3.0 smooth
   uniform float uRot;            // integrated angle theta(t) in radians (positive -> clockwise)
@@ -643,9 +672,11 @@
   }
 
   void main() {
-    vec2 aspect = vec2(1.0, uRes.y / uRes.x);
-    vec2 p = (vUv - 0.5) * aspect * 2.0;
-    vec2 eyeC = vec2(0.0, 0.14);
+    bool isLandscape = uRes.x > uRes.y;
+    vec2 p = isLandscape
+      ? (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 2.55
+      : (vUv - 0.5) * vec2(1.0, uRes.y / uRes.x) * 2.0;
+    vec2 eyeC = (uCleanMode > 0.5) ? vec2(0.0, 0.0) : vec2(0.0, isLandscape ? 0.19 : 0.14);
     vec2 rel = p - eyeC;
 
     float R_eye = 0.90;
@@ -1012,8 +1043,12 @@
         float wake = exp(-pow(min(0.0, d) / sigmaWake, 2.0)) * 0.78;
         float ringEnv = (d >= 0.0) ? leadRim : wake;
         float fadeOut = smoothstep(0.0, 0.06, u) * pow(1.0 - u, 1.55);
-        float hudMask = (rel.y < 0.0) ? (1.0 - smoothstep(0.68, 0.94, -rel.y)) : (1.0 - smoothstep(0.82, 1.12, rel.y));
-        float edgeMaskX = smoothstep(0.98, 0.74, abs(rel.x));
+        float hudMask = (uCleanMode > 0.5)
+          ? 1.0
+          : ((rel.y < 0.0) ? (1.0 - smoothstep(0.68, 0.94, -rel.y)) : (1.0 - smoothstep(0.82, 1.12, rel.y)));
+        float edgeMaskX = isLandscape
+          ? smoothstep(2.35, 1.85, abs(rel.x))
+          : ((uCleanMode > 0.5) ? 1.0 : smoothstep(0.98, 0.74, abs(rel.x)));
         vec3 sTint = vec3(uShockwaves[i].z, uShockwaves[i].w, uShockB[i].x);
         col += sTint * ringEnv * fadeOut * str * hudMask * edgeMaskX * 1.15;
       }
@@ -1022,7 +1057,7 @@
     fragColor = vec4(clamp(col, 0.0, 1.5), clamp(inkMask, 0.0, 1.0));
   }`;
 
-  // --- 3. Pass 2: Dual-Sampled 135x135 ASCII Grid with Non-Zero Dark ASCII Texture Floor ---
+  // --- 3. Pass 2: Dual-Sampled Dynamic ASCII Grid with Non-Zero Dark Floor ---
   const ASCII_FS = `#version 300 es
   precision highp float;
   in vec2 vUv;
@@ -1033,6 +1068,7 @@
   uniform vec2 uRes;
   uniform vec2 uGrid;
   uniform vec3 uDarkTint;
+  uniform float uCleanMode;
   uniform float uTime;
 
   const float PI = 3.14159265359;
@@ -1100,11 +1136,15 @@
       float edgeBin = floor(normAng * 4.0);
       glyphIdx = 15.0 + clamp(edgeBin, 0.0, 3.0);
     } else if (L < 0.022) {
-      vec2 cUv = (cellCenterUv - 0.5) * vec2(1.0, uRes.y / uRes.x);
-      float auraDist = length(cUv - vec2(0.0, 0.08));
+      bool isLandscape = uRes.x > uRes.y;
+      vec2 cUv = isLandscape
+        ? (cellCenterUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 1.275
+        : (cellCenterUv - 0.5) * vec2(1.0, uRes.y / uRes.x);
+      vec2 eyeCenter = (uCleanMode > 0.5) ? vec2(0.0, 0.0) : vec2(0.0, isLandscape ? 0.095 : 0.08);
+      float auraDist = length(cUv - eyeCenter);
       float dustMask = exp(-auraDist * 2.2);
       float h = hash12(cell);
-      if (h > 0.86 && auraDist < 1.15) {
+      if (h > 0.86 && auraDist < 1.35) {
         glyphIdx = (h > 0.94) ? 2.0 : 1.0;
         finalRgb = uDarkTint * (0.36 * dustMask);
       } else {
@@ -1160,9 +1200,11 @@
   uniform sampler2D uAscii;
   uniform sampler2D uBloom;
   uniform vec2 uRes;
+  uniform vec2 uGrid;
   uniform vec3 uAuraTint;
   uniform float uBloomGain;
   uniform float uGlitch;
+  uniform float uCleanMode;
   uniform float uTime;
 
   float hash21(vec2 p) {
@@ -1176,9 +1218,13 @@
   }
 
   void main() {
-    vec2 cUv = (vUv - 0.5) * vec2(1.0, uRes.y / uRes.x);
-    float eyeDist = length(cUv - vec2(0.0, 0.08));
-    vec3 bg = vec3(0.012, 0.016, 0.027) + uAuraTint * exp(-eyeDist * 3.1) * 0.08;
+    bool isLandscape = uRes.x > uRes.y;
+    vec2 cUv = isLandscape
+      ? (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 1.275
+      : (vUv - 0.5) * vec2(1.0, uRes.y / uRes.x);
+    vec2 eyeCenter = (uCleanMode > 0.5) ? vec2(0.0, 0.0) : vec2(0.0, isLandscape ? 0.095 : 0.08);
+    float eyeDist = length(cUv - eyeCenter);
+    vec3 bg = vec3(0.012, 0.016, 0.027) + uAuraTint * exp(-eyeDist * 2.8) * 0.08;
 
     vec2 uvG = vUv;
     float sliceActive = 0.0;
@@ -1188,19 +1234,20 @@
     if (uGlitch > 0.005) {
       float tStep = floor(uTime * 45.0);
       float bandCoarse = floor(vUv.y * 45.0);
-      float bandFine = floor(vUv.y * 135.0);
+      float bandFine = floor(vUv.y * uGrid.y);
       float actC = step(0.79, hash21(vec2(bandCoarse, tStep)));
       float actF = step(0.83, hash21(vec2(bandFine, tStep + 19.3)));
       sliceActive = max(actC, actF * 0.75);
 
       float rawShift = (hash21(vec2(bandCoarse * 3.1 + bandFine * 0.7, tStep + 7.1)) - 0.5) * 0.085 * uGlitch * sliceActive;
-      float snapShift = floor(rawShift * 135.0 + 0.5) / 135.0;
+      float snapShift = floor(rawShift * uGrid.x + 0.5) / uGrid.x;
       uvG.x = clamp(vUv.x + snapShift, 0.0, 1.0);
 
-      vec2 eyeDir = normalize(cUv - vec2(0.0, 0.08) + vec2(1e-4));
+      vec2 eyeDir = normalize(cUv - eyeCenter + vec2(1e-4));
       float deltaX = (0.008 + 0.018 * sliceActive) * uGlitch;
-      vec2 offR = vec2(deltaX, 0.0) + vec2(eyeDir.x, eyeDir.y * (uRes.x / uRes.y)) * (0.005 * eyeDist * uGlitch);
-      vec2 offB = vec2(-deltaX * 1.15, 0.0) - vec2(eyeDir.x, eyeDir.y * (uRes.x / uRes.y)) * (0.006 * eyeDist * uGlitch);
+      vec2 radialScale = isLandscape ? vec2(uRes.y / uRes.x, 1.0) : vec2(1.0, uRes.x / uRes.y);
+      vec2 offR = vec2(deltaX, 0.0) + eyeDir * radialScale * (0.005 * eyeDist * uGlitch);
+      vec2 offB = vec2(-deltaX * 1.15, 0.0) - eyeDir * radialScale * (0.006 * eyeDist * uGlitch);
 
       vec2 uvR = clamp(uvG + offR, 0.0, 1.0);
       vec2 uvB = clamp(uvG + offB, 0.0, 1.0);
@@ -1258,19 +1305,70 @@
   const progComp = link(QUAD_VS, COMP_FS);
 
   const uScene = getUniforms(progScene, [
-    'uRes', 'uTime', 'uGaze', 'uBlink', 'uSquint', 'uEyeMode', 'uTomoeCount',
+    'uRes', 'uTime', 'uGaze', 'uBlink', 'uSquint', 'uCleanMode', 'uEyeMode', 'uTomoeCount',
     'uRot', 'uWake', 'uMangekyo', 'uTearProg', 'uCrossExt', 'uByakuganSpread',
     'uByakuganPulse', 'uBloomPulse', 'uShockwaves[0]', 'uShockwaves[1]', 'uShockB[0]', 'uShockB[1]'
   ]);
-  const uAscii = getUniforms(progAscii, ['uScene', 'uAtlas', 'uRes', 'uGrid', 'uDarkTint', 'uTime']);
+  const uAscii = getUniforms(progAscii, ['uScene', 'uAtlas', 'uRes', 'uGrid', 'uDarkTint', 'uCleanMode', 'uTime']);
   const uExtract = getUniforms(progExtract, ['uAscii']);
   const uBlur = getUniforms(progBlur, ['uTex', 'uDir']);
-  const uComp = getUniforms(progComp, ['uAscii', 'uBloom', 'uRes', 'uAuraTint', 'uBloomGain', 'uGlitch', 'uTime']);
+  const uComp = getUniforms(progComp, ['uAscii', 'uBloom', 'uRes', 'uGrid', 'uAuraTint', 'uBloomGain', 'uGlitch', 'uCleanMode', 'uTime']);
 
-  const fboScene = makeFBO(W, H);
-  const fboAscii = makeFBO(W, H);
-  const fboBloomA = makeFBO(W >> 1, H >> 1);
-  const fboBloomB = makeFBO(W >> 1, H >> 1);
+  let fboScene = null;
+  let fboAscii = null;
+  let fboBloomA = null;
+  let fboBloomB = null;
+
+  function resizeViewport() {
+    if (IS_HEADLESS) {
+      W = 1080;
+      H = 1920;
+      GRID_COLS = 135;
+      GRID_ROWS = 135;
+    } else {
+      const vw = Math.max(240, document.documentElement.clientWidth || window.innerWidth);
+      const vh = Math.max(240, document.documentElement.clientHeight || window.innerHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      let rw = Math.round(vw * dpr);
+      let rh = Math.round(vh * dpr);
+      const maxDim = Math.max(rw, rh);
+      if (maxDim > 2160) {
+        const k = 2160 / maxDim;
+        rw = Math.round(rw * k);
+        rh = Math.round(rh * k);
+      }
+      W = rw;
+      H = rh;
+      const cellW = (W > H)
+        ? Math.max(7.0, Math.min(10.0, H / 135))
+        : Math.max(4.5, Math.min(10.0, W / 120));
+      const cellH = cellW * (16 / 9);
+      GRID_COLS = Math.max(48, Math.round(W / cellW));
+      GRID_ROWS = Math.max(48, Math.round(H / cellH));
+    }
+
+    canvas.width = W;
+    canvas.height = H;
+
+    destroyFBO(fboScene);
+    destroyFBO(fboAscii);
+    destroyFBO(fboBloomA);
+    destroyFBO(fboBloomB);
+
+    fboScene = makeFBO(W, H);
+    fboAscii = makeFBO(W, H);
+    fboBloomA = makeFBO(Math.max(64, W >> 1), Math.max(64, H >> 1));
+    fboBloomB = makeFBO(Math.max(64, W >> 1), Math.max(64, H >> 1));
+  }
+
+  resizeViewport();
+  let resizeTimer = null;
+  if (!IS_HEADLESS) {
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resizeViewport, 120);
+    });
+  }
 
   // --- 5. Precomputed Integrated Angular Velocity theta(t) ---
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -1380,11 +1478,9 @@
     { t0: 31.15, t1: 32.01, dot: 13, idx: '14', kanji: '輪廻写輪眼',   clan: 'ŌTSUTSUKI · KAGUYA', titleCase: 'Rinne Sharingan', sub: 'Kaguya · Infinite Tsukuyomi', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.14)' }
   ];
 
-  // Canonical metadata & entry timestamps for the 14 selectable eyes (dot 0..13)
   const EYES_14 = [];
   for (let d = 0; d < 14; d++) {
-    const seg = HUD_SEGMENTS.find((s, idx) => idx > 0 && s.dot === d);
-    EYES_14.push(seg);
+    EYES_14.push(HUD_SEGMENTS.find((s, idx) => idx > 0 && s.dot === d));
   }
 
   function themeForEyeMode(eyeMode) {
@@ -1554,7 +1650,6 @@
     };
   }
 
-  // Dedicated state builder for HOLD mode so the pinned eye keeps spinning, pulsing, and tracking gaze
   function computeHoldState(dotIdx, elapsed, rotAngle, liveTime) {
     const seg = EYES_14[dotIdx];
     let eyeMode = 9;
@@ -1652,9 +1747,9 @@
 
   const btnModeEl = document.getElementById('btnMode');
   const btnGlitchEl = document.getElementById('btnGlitch');
+  const btnCleanEl = document.getElementById('btnClean');
   const btnSoundEl = document.getElementById('btnSound');
 
-  // Build 14 clickable timeline buttons once
   const tickEls = [];
   for (let i = 0; i < 14; i++) {
     const btn = document.createElement('button');
@@ -1678,6 +1773,7 @@
   let activeTickDot = -1;
 
   function updateHUD(st) {
+    if (cleanMode && !IS_HEADLESS) return;
     const seg = st.seg;
     const tKeyTheme = seg.dot + '|' + seg.accent + '|' + seg.idx;
     if (tKeyTheme !== lastThemeKey) {
@@ -1700,12 +1796,16 @@
       edTitlePrevEl.textContent = st.dispPrev.titleCase;
       edSubPrevEl.textContent = st.dispPrev.sub;
       edKanjiPrevEl.textContent = st.dispPrev.kanji;
-      edKanjiPrevEl.style.fontSize = st.dispPrev.kanji.length >= 5 ? '36px' : '40px';
+      edKanjiPrevEl.style.fontSize = IS_HEADLESS
+        ? (st.dispPrev.kanji.length >= 5 ? '36px' : '40px')
+        : '';
       edEyeCurrEl.textContent = `${st.dispCurr.idx} / 14  ·  ${st.dispCurr.clan}`;
       edTitleCurrEl.textContent = st.dispCurr.titleCase;
       edSubCurrEl.textContent = st.dispCurr.sub;
       edKanjiCurrEl.textContent = st.dispCurr.kanji;
-      edKanjiCurrEl.style.fontSize = st.dispCurr.kanji.length >= 5 ? '36px' : '40px';
+      edKanjiCurrEl.style.fontSize = IS_HEADLESS
+        ? (st.dispCurr.kanji.length >= 5 ? '36px' : '40px')
+        : '';
     }
     edWrapPrevEl.style.opacity = st.prevOp.toFixed(4);
     edWrapPrevEl.style.transform = `translateY(${st.prevY.toFixed(2)}px)`;
@@ -1730,6 +1830,7 @@
 
   function renderState(st, flush) {
     updateHUD(st);
+    const cleanVal = (cleanMode && !IS_HEADLESS) ? 1.0 : 0.0;
 
     // Pass 1: Analytic 3D Eyeball -> fboScene
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene.fbo);
@@ -1740,6 +1841,7 @@
     gl.uniform2f(uScene.uGaze, st.yaw, st.pitch);
     gl.uniform1f(uScene.uBlink, st.blink);
     gl.uniform1f(uScene.uSquint, st.squint);
+    gl.uniform1f(uScene.uCleanMode, cleanVal);
     gl.uniform1i(uScene.uEyeMode, st.eyeMode);
     gl.uniform1f(uScene.uTomoeCount, st.tomoeCount);
     gl.uniform1f(uScene.uRot, st.rot);
@@ -1757,7 +1859,7 @@
     gl.uniform2f(uScene['uShockB[1]'], s1.tint[2], 0);
     drawQuad();
 
-    // Pass 2: 135x135 Dual-Sampled ASCII Grid -> fboAscii
+    // Pass 2: Dynamic ASCII Grid -> fboAscii
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboAscii.fbo);
     gl.viewport(0, 0, W, H);
     gl.useProgram(progAscii);
@@ -1770,6 +1872,7 @@
     gl.uniform2f(uAscii.uRes, W, H);
     gl.uniform2f(uAscii.uGrid, GRID_COLS, GRID_ROWS);
     gl.uniform3f(uAscii.uDarkTint, st.darkTint[0], st.darkTint[1], st.darkTint[2]);
+    gl.uniform1f(uAscii.uCleanMode, cleanVal);
     gl.uniform1f(uAscii.uTime, st.t);
     drawQuad();
 
@@ -1811,15 +1914,16 @@
     gl.bindTexture(gl.TEXTURE_2D, fboBloomA.tex);
     gl.uniform1i(uComp.uBloom, 1);
     gl.uniform2f(uComp.uRes, W, H);
+    gl.uniform2f(uComp.uGrid, GRID_COLS, GRID_ROWS);
     gl.uniform3f(uComp.uAuraTint, st.auraTint[0], st.auraTint[1], st.auraTint[2]);
     gl.uniform1f(uComp.uBloomGain, 1.0 + st.bloomPulse * 0.45);
     gl.uniform1f(uComp.uGlitch, st.glitch);
+    gl.uniform1f(uComp.uCleanMode, cleanVal);
     gl.uniform1f(uComp.uTime, st.t);
     drawQuad();
     if (flush) gl.finish();
   }
 
-  // Deterministic headless entry point
   window.renderAt = function(rawT) {
     renderState(computeState(rawT), true);
   };
@@ -1846,13 +1950,11 @@
     const now = ctx.currentTime;
 
     if (kind === 'evolve') {
-      // 1. Subtle blink air sweep (bandpassed noise)
       const len = Math.floor(ctx.sampleRate * 0.09);
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < len; i++) {
-        const env = Math.sin((i / len) * Math.PI);
-        data[i] = (Math.random() * 2 - 1) * env;
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
       }
       const noise = ctx.createBufferSource();
       noise.buffer = buf;
@@ -1867,7 +1969,6 @@
       noise.connect(bp).connect(nGain).connect(ctx.destination);
       noise.start(now);
 
-      // 2. Deep 55Hz chakra sub-pulse
       const subOsc = ctx.createOscillator();
       subOsc.type = 'sine';
       subOsc.frequency.setValueAtTime(55, now + 0.05);
@@ -1880,7 +1981,6 @@
       subOsc.start(now + 0.05);
       subOsc.stop(now + 0.48);
 
-      // 3. Crystalline dojutsu chime (pitch-mapped to eye family)
       const chimeFreq = (dotIdx === 8) ? 1046.5 : (dotIdx === 12 || dotIdx === 13) ? 659.25 : 880.0;
       const oscA = ctx.createOscillator();
       const oscB = ctx.createOscillator();
@@ -1925,7 +2025,6 @@
   let holdRot = 0.0;
   let liveTime = 0.0;
 
-  // Interactive pointer gaze tracking
   let pointerTargetYaw = 0.0;
   let pointerTargetPitch = 0.0;
   let pointerYaw = 0.0;
@@ -1937,12 +2036,11 @@
   let isPointerDown = false;
   let downX = 0, downY = 0;
 
-  // Interactive blink + glitch + shockwave bursts
   let fxBlinkAge = -1.0;
-  let pendingSwap = null; // { dot, mode }
+  let pendingSwap = null;
   let fxGlitchAge = -1.0;
   let fxGlitchAmp = 0.0;
-  let fxShock = null;     // { age, tint }
+  let fxShock = null;
 
   function currentDotIndex() {
     if (!isAuto) return holdDot;
@@ -1961,8 +2059,16 @@
       btnModeEl.textContent = '[HOLD]';
       btnModeEl.classList.remove('is-on');
     }
+    btnCleanEl.classList.toggle('is-on', cleanMode);
     btnSoundEl.textContent = soundOn ? '[SOUND: ON]' : '[SOUND: OFF]';
     btnSoundEl.classList.toggle('is-on', soundOn);
+  }
+
+  function toggleCleanMode() {
+    if (IS_HEADLESS || IS_WALLPAPER_ENV) return;
+    cleanMode = !cleanMode;
+    document.body.classList.toggle('clean-mode', cleanMode);
+    updateControlButtons();
   }
 
   function applyEyeSwap(dotIdx, pauseOnEye) {
@@ -2030,7 +2136,6 @@
   }
 
   function interactiveBlinkEnv(age) {
-    // 0.055s snap close -> 0.025s full seal -> 0.13s open
     if (age < 0 || age > 0.21) return 0.0;
     if (age < 0.055) return easeInQuad(age / 0.055);
     if (age <= 0.080) return 1.0;
@@ -2038,19 +2143,19 @@
   }
 
   function updatePointerFromEvent(e) {
-    const rect = stageEl.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const stageX = ((e.clientX - rect.left) / rect.width) * W;
-    const stageY = ((e.clientY - rect.top) / rect.height) * H;
-    // Eye center in stage coordinates: eyeC.y = +0.14 => (1 - (0.5 + 0.14 / (2 * 1.77778))) * 1920 = 884.4px
-    const eyeX = 540.0;
-    const eyeY = 884.4;
-    const nx = (stageX - eyeX) / 540.0;
-    const ny = (stageY - eyeY) / 540.0;
-    pointerTargetYaw = clamp(nx * 0.56, -0.52, 0.52);
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+    const eyeYFrac = cleanMode ? 0.5 : (vw > vh ? 0.425 : 0.46);
+    const eyeX = vw * 0.5;
+    const eyeY = vh * eyeYFrac;
+    const normScale = Math.min(vw, vh) * 0.5;
+    const nx = (e.clientX - eyeX) / Math.max(1, normScale);
+    const ny = (e.clientY - eyeY) / Math.max(1, normScale);
+    pointerTargetYaw = clamp(nx * 0.48, -0.52, 0.52);
     pointerTargetPitch = clamp(ny * 0.40, -0.34, 0.34);
 
-    const distPupil = Math.hypot((stageX - eyeX) / 486.0, (stageY - eyeY) / 486.0);
+    const eyeRadiusPx = (vw > vh ? (0.90 / 2.55) * vh : 0.45 * vw);
+    const distPupil = Math.hypot((e.clientX - eyeX) / Math.max(1, eyeRadiusPx), (e.clientY - eyeY) / Math.max(1, eyeRadiusPx));
     pointerTargetSquint = distPupil < 0.46 ? smoothstep(0.46, 0.12, distPupil) * 0.88 : 0.0;
     lastPointerMs = performance.now();
   }
@@ -2075,7 +2180,6 @@
     if (wasDown && e.target === canvas) {
       const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
       if (moved < 10) {
-        // Click/tap on eye canvas evolves to next eye!
         const nextDot = (currentDotIndex() + 1) % 14;
         jumpToEye(nextDot, !isAuto);
       }
@@ -2092,6 +2196,11 @@
   btnGlitchEl.addEventListener('click', (e) => {
     e.stopPropagation();
     triggerGlitchBurst();
+  });
+
+  btnCleanEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleCleanMode();
   });
 
   btnSoundEl.addEventListener('click', (e) => {
@@ -2118,6 +2227,9 @@
     } else if (e.key === 'g' || e.key === 'G') {
       e.preventDefault();
       triggerGlitchBurst();
+    } else if (e.key === 'h' || e.key === 'H') {
+      e.preventDefault();
+      toggleCleanMode();
     }
   });
 
@@ -2130,7 +2242,6 @@
     lastRafMs = nowMs;
     liveTime += dt;
 
-    // Advance interactive blink & swap at full eyelid seal (~0.058s)
     let fxBlink = 0.0;
     if (fxBlinkAge >= 0.0) {
       fxBlinkAge += rawDt;
@@ -2142,7 +2253,6 @@
       if (fxBlinkAge > 0.22) fxBlinkAge = -1.0;
     }
 
-    // Advance interactive glitch burst
     let fxGlitch = 0.0;
     if (fxGlitchAge >= 0.0) {
       fxGlitchAge += rawDt;
@@ -2154,13 +2264,11 @@
       }
     }
 
-    // Advance interactive shockwave
     if (fxShock) {
       fxShock.age += rawDt;
       if (fxShock.age >= 0.75) fxShock = null;
     }
 
-    // Advance eye timeline or held eye spin
     let st;
     if (isAuto) {
       autoT = (autoT + dt) % LOOP_DUR;
@@ -2172,7 +2280,6 @@
       st = computeHoldState(holdDot, holdElapsed, holdRot, liveTime);
     }
 
-    // Smooth pointer gaze tracking with 2.0s idle blend back to autonomous saccades
     const damp = 1.0 - Math.exp(-dt * 12.0);
     pointerYaw += (pointerTargetYaw - pointerYaw) * damp;
     pointerPitch += (pointerTargetPitch - pointerPitch) * damp;
@@ -2198,9 +2305,10 @@
     requestAnimationFrame(tickLoop);
   }
 
+  const fontWaitMs = (IS_HEADLESS ? 4000 : (IS_WALLPAPER_ENV ? 250 : 900));
   Promise.race([
-    document.fonts.ready,
-    new Promise(r => setTimeout(r, 4000))
+    document.fonts ? document.fonts.ready : Promise.resolve(),
+    new Promise(r => setTimeout(r, fontWaitMs))
   ]).then(() => {
     atlasTex = buildGlyphAtlasTexture();
     updateControlButtons();

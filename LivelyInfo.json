@@ -1,0 +1,12 @@
+{
+  "AppVersion": "1.0.0.0",
+  "Title": "ASCII Naruto Dojutsu (60fps)",
+  "Thumbnail": "preview.png",
+  "Preview": "preview.png",
+  "Desc": "Interactive 3D WebGL2 ASCII Naruto eye wallpaper — tracks cursor, evolves on click.",
+  "Author": "Framekind Labs",
+  "License": "MIT",
+  "Contact": "https://github.com/deathaunter95/ascii-naruto-dojutsu",
+  "Type": 1,
+  "FileName": "wallpaper.html"
+}
