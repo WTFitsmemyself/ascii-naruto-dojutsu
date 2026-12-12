@@ -86,6 +86,7 @@ window.livelyPropertyListener = (name: string, value: unknown): void => {
 window.wallpaperRegisterAudioListener = (): void => {};
 
 window.renderAt = (t: number): void => engine.renderAt(t);
+window.__engine = engine; // test/debug handle
 
 async function boot(): Promise<void> {
   if (!config.headless && config.eye < 0) {
@@ -118,5 +119,6 @@ declare global {
     __ready: boolean;
     livelyPropertyListener: (name: string, value: unknown) => void;
     wallpaperRegisterAudioListener: () => void;
+    __engine?: unknown;
   }
 }

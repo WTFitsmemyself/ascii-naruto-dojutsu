@@ -287,6 +287,7 @@ buildEyeChrome();
 syncChrome();
 
 window.renderAt = (t: number): void => engine.renderAt(t);
+window.__engine = engine; // test/debug handle
 
 fontsReady(config.headless ? 4000 : config.wallpaperEnv ? 250 : 900).then(() => {
   // The glyph atlas is rasterised from the loaded font, so boot waits for it.
@@ -299,5 +300,6 @@ declare global {
   interface Window {
     renderAt: (t: number) => void;
     __ready: boolean;
+    __engine?: unknown;
   }
 }
