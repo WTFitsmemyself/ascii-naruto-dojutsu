@@ -96,6 +96,8 @@ export class Engine {
     this.headless = Boolean(options.headless);
     this.lock = options.headlessLock ?? null;
     this.renderer = new Renderer(this.canvas, { preserveDrawingBuffer: this.headless });
+    this.canvas.addEventListener('webglcontextlost', this.onContextLost);
+    this.canvas.addEventListener('webglcontextrestored', this.onContextRestored);
     this.renderer.quality = options.quality ?? 'balanced';
     this.lastAutoTheta = getTheta(0);
     if (options.startEye != null) {
@@ -103,7 +105,10 @@ export class Engine {
       this.isAuto = false;
       this.holdElapsed = 1.2;
     }
-    if (!this.headless) window.addEventListener('resize', this.onResize);
+    if (!this.headless) {
+      window.addEventListener('resize', this.onResize);
+      document.addEventListener('visibilitychange', this.onVisibilityChange);
+    }
   }
 
   /** Build GPU resources and size the canvas. Call once fonts are ready. */
@@ -144,6 +149,29 @@ export class Engine {
     this.opts.onResize?.(size);
   }
 
+  private onVisibilityChange = (): void => {
+    if (document.visibilityState === 'hidden') {
+      this.stop();
+    } else if (!this.running && !this.disposed) {
+      this.lastRafMs = 0; // do not replay the hidden gap as one huge delta
+      this.start();
+    }
+  };
+
+  private onContextLost = (event: Event): void => {
+    // Required for the browser to send webglcontextrestored later.
+    event.preventDefault();
+    this.stop();
+    this.opts.onContextChange?.('lost');
+  };
+
+  private onContextRestored = (): void => {
+    this.renderer.init();
+    this.measure();
+    this.opts.onContextChange?.('restored');
+    this.start();
+  };
+
   private onResize = (): void => {
     window.clearTimeout(this.resizeTimer);
     this.resizeTimer = window.setTimeout(() => this.measure(), 120);
@@ -163,6 +191,10 @@ export class Engine {
 
   get autoCycle(): boolean {
     return this.isAuto;
+  }
+
+  get isRunning(): boolean {
+    return this.running;
   }
 
   jumpToEye(dotIdx: number, pauseOnEye: boolean): void {
@@ -238,6 +270,11 @@ export class Engine {
   /** Start the animation loop. No-op when already running. */
   start(): void {
     if (this.running || this.disposed) return;
+    if (this.motionScale === 0) {
+      // Reduced motion: draw the static eye once instead of animating forever.
+      this.draw(computeState(0.0), true);
+      return;
+    }
     this.running = true;
     this.lastRafMs = 0;
     this.rafId = requestAnimationFrame(this.tick);
@@ -309,6 +346,9 @@ export class Engine {
     this.stop();
     this.disposed = true;
     window.removeEventListener('resize', this.onResize);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
+    this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored);
     window.clearTimeout(this.resizeTimer);
     this.renderer.dispose();
   }
