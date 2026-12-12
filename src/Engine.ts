@@ -80,6 +80,7 @@ export class Engine {
   private fxShock: { age: number; tint: number[] } | null = null;
 
   private rafId = 0;
+  private draws = 0;
   private lastRafMs = 0;
   private running = false;
   private disposed = false;
@@ -147,6 +148,9 @@ export class Engine {
     };
     this.renderer.setSize(size);
     this.opts.onResize?.(size);
+    // setSize reallocates the targets, which clears them. A paused engine (reduced
+    // motion) has no next frame, so it must redraw here or the window goes black.
+    if (!this.running && !this.disposed) this.draw(computeState(0.0), true);
   }
 
   private onVisibilityChange = (): void => {
@@ -195,6 +199,11 @@ export class Engine {
 
   get isRunning(): boolean {
     return this.running;
+  }
+
+  /** Frames drawn so far; lets tests prove a static mode still repaints. */
+  get drawCount(): number {
+    return this.draws;
   }
 
   jumpToEye(dotIdx: number, pauseOnEye: boolean): void {
@@ -468,6 +477,7 @@ export class Engine {
   }
 
   private draw(state: RenderState, flush: boolean): void {
+    this.draws++;
     const start = performance.now();
     this.renderer.render(state, this.cleanMode);
     if (flush) this.renderer.flush();

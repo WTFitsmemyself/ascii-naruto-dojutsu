@@ -98,6 +98,27 @@ test('reduced motion draws a static frame instead of animating', async ({ page }
   expect(await frameIsVisible(page)).toBe(true);
 });
 
+test('reduced motion repaints after a resize instead of going black', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page, '/dist/index.html');
+  await page.waitForTimeout(300);
+  expect(await running(page)).toBe(false);
+
+  const drawsBefore = await page.evaluate(
+    () => (window as unknown as { __engine: { drawCount: number } }).__engine.drawCount
+  );
+  await page.setViewportSize({ width: 720, height: 1000 });
+  await page.waitForTimeout(500); // resize listener is debounced by 120 ms
+
+  const drawsAfter = await page.evaluate(
+    () => (window as unknown as { __engine: { drawCount: number } }).__engine.drawCount
+  );
+  // Repaint without starting the loop.
+  expect(drawsAfter).toBeGreaterThan(drawsBefore);
+  expect(await running(page)).toBe(false);
+  expect(await frameIsVisible(page)).toBe(true);
+});
+
 test('WebGL2-less browser gets a message, not a black screen', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
