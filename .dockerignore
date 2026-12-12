@@ -1,0 +1,9 @@
+node_modules
+dist
+test-results
+playwright-report
+.git
+.github
+tests/fixtures
+*.png
+!preview.png
