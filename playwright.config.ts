@@ -27,8 +27,9 @@ export default defineConfig({
         channel: process.env.CI ? undefined : 'chrome',
         launchOptions: {
           args: [
-            '--use-gl=angle',
-            '--use-angle=metal',
+            // Metal only exists on macOS; CI is Linux and renders through ANGLE's
+            // software backend, which the unsafe-swiftshader flag permits.
+            ...(process.platform === 'darwin' ? ['--use-gl=angle', '--use-angle=metal'] : []),
             '--enable-unsafe-swiftshader',
             '--ignore-gpu-blocklist',
           ],
