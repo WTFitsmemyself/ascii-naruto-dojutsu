@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>parity harness</title>
+<style>
+  body { margin: 0; background: #000; font: 12px monospace; color: #0f0; }
+  iframe { border: 0; display: block; }
+</style>
+</head>
+<body>
+<script>
+  // Loads two same-origin builds side by side and compares their rendered pixels.
+  // Used by tests/e2e/parity.spec.ts; not part of the shipped app.
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var urls = { a: params.get('a'), b: params.get('b') };
+    var width = Number(params.get('w') || 1080);
+    var height = Number(params.get('h') || 1920);
+    var frames = {};
+
+    function makeFrame(url) {
+      var f = document.createElement('iframe');
+      f.width = width;
+      f.height = height;
+      f.src = url;
+      document.body.appendChild(f);
+      return f;
+    }
+
+    function waitReady(f) {
+      return new Promise(function (resolve, reject) {
+        var started = Date.now();
+        (function poll() {
+          var w = f.contentWindow;
+          if (w && w.__ready) return resolve();
+          if (Date.now() - started > 20000) return reject(new Error('timeout waiting for ' + f.src));
+          setTimeout(poll, 50);
+        })();
+      });
+    }
+
+    function grab(f) {
+      var canvas = f.contentDocument.getElementById('gl');
+      var copy = document.createElement('canvas');
+      copy.width = canvas.width;
+      copy.height = canvas.height;
+      var ctx = copy.getContext('2d');
+      ctx.drawImage(canvas, 0, 0);
+      return { data: ctx.getImageData(0, 0, copy.width, copy.height).data, w: copy.width, h: copy.height };
+    }
+
+    function diff(a, b) {
+      var max = 0;
+      var over = 0;
+      var channels = 0;
+      var n = Math.min(a.data.length, b.data.length);
+      for (var i = 0; i < n; i++) {
+        var d = Math.abs(a.data[i] - b.data[i]);
+        if (d > max) max = d;
+        if (d > 2) over++;
+        channels++;
+      }
+      return {
+        maxDelta: max,
+        diffRatio: channels ? over / channels : 0,
+        sizeA: a.w + 'x' + a.h,
+        sizeB: b.w + 'x' + b.h,
+      };
+    }
+
+    window.__harnessReady = Promise.all([waitReady(frames.a = makeFrame(urls.a)), waitReady(frames.b = makeFrame(urls.b))]).then(function () {
+      return true;
+    });
+
+    window.compareAt = async function (t) {
+      await window.__harnessReady;
+      frames.a.contentWindow.renderAt(t);
+      frames.b.contentWindow.renderAt(t);
+      return Object.assign({ t: t }, diff(grab(frames.a), grab(frames.b)));
+    };
+
+    window.compareAll = async function (times) {
+      var out = [];
+      for (var i = 0; i < times.length; i++) out.push(await window.compareAt(times[i]));
+      return out;
+    };
+
+    window.ready = function () {
+      return window.__harnessReady;
+    };
+  })();
+</script>
+</body>
+</html>
