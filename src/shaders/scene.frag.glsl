@@ -222,8 +222,10 @@
       float a = atan(u.y, u.x);
 
       vec3 scleraCol = mix(vec3(0.38, 0.33, 0.29), vec3(0.92, 0.89, 0.82), diff * rimAO);
-      float vein = sdCapillaryVeins(L.xy / R_iris * 0.55);
       float veinAmt = (uEyeMode == 4 || uEyeMode == 5) ? 0.0 : ((uEyeMode == 6 || uEyeMode == 7) ? 0.20 : 0.72);
+      // Skip the vein SDF entirely where it cannot contribute (modes 4 and 5).
+      float vein = 0.0;
+      if (veinAmt > 0.001) vein = sdCapillaryVeins(L.xy / R_iris * 0.55);
       scleraCol = mix(scleraCol, vec3(0.84, 0.06, 0.09), vein * veinAmt);
 
       float caruncle = smoothstep(-0.75, -0.94, nx) * exp(-pow((rel.y - cornerTilt) * 18.0, 2.0));

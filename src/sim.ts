@@ -323,7 +323,12 @@ export const EYE_SEGMENTS: EyeSegment[] = [
 /** The 14 selectable eyes, indexed by dot id (0 = 1-Tomoe ... 13 = Rinne Sharingan). */
 export const EYES: EyeSegment[] = EYE_SEGMENTS.slice(1);
 
+const THEME_CACHE = new Map<number, { darkTint: number[]; auraTint: number[] }>();
+
+/** Per-eye tints. Cached because this is called on every frame. */
 export function themeForEyeMode(eyeMode: number): { darkTint: number[]; auraTint: number[] } {
+  const cached = THEME_CACHE.get(eyeMode);
+  if (cached) return cached;
   let darkTint: number[] = [0.11, 0.015, 0.025];
   let auraTint: number[] = [1.0, 0.08, 0.14];
   if (eyeMode === 4) {
@@ -339,7 +344,9 @@ export function themeForEyeMode(eyeMode: number): { darkTint: number[]; auraTint
     darkTint = [0.08, 0.05, 0.14];
     auraTint = [0.68, 0.45, 0.96];
   }
-  return { darkTint, auraTint };
+  const theme = { darkTint, auraTint };
+  THEME_CACHE.set(eyeMode, theme);
+  return theme;
 }
 
 export function glitchBurst(t: number, tPeak: number, decay: number, amp: number): number {
