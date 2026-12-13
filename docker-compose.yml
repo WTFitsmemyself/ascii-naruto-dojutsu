@@ -1,0 +1,24 @@
+services:
+  dojutsu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ascii-naruto-dojutsu:latest
+    container_name: ascii-naruto-dojutsu
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

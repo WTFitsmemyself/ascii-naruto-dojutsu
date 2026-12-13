@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>All 14 Naruto Eyes in Pure ASCII · 60 FPS WebGL2</title>
+<meta name="description" content="Interactive 60fps WebGL2 ASCII shader rendering all 14 iconic Naruto dojutsu in pure procedural SDFs and 7-bit ASCII glyphs." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #030407;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+    --accent: #ff243c;
+    --accent-glow: rgba(255, 36, 60, 0.85);
+    --accent-wash: rgba(255, 36, 60, 0.14);
+  }
+
+  #gl {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    display: block;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  /* Responsive Editorial Cinema HUD */
+  .ui-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    transition: opacity 220ms ease;
+  }
+
+  body.clean-mode .ui-layer {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.clean-mode .ed-bottom,
+  body.clean-mode .ed-wp-link,
+  body.clean-mode .ed-pill,
+  body.clean-mode .ed-tick,
+  body.clean-mode .ed-ctrl-btn {
+    pointer-events: none !important;
+  }
+
+  body.wallpaper-mode .ui-layer,
+  body.wallpaper-mode .ed-show-ui {
+    display: none !important;
+  }
+
+  .ed-top-idx {
+    position: fixed;
+    top: clamp(16px, 3vh, 34px);
+    left: clamp(18px, 4vw, 48px);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: #cbd5e1;
+    opacity: 0.45;
+  }
+
+  .ed-wp-link {
+    position: fixed;
+    top: clamp(14px, 2.8vh, 32px);
+    right: clamp(18px, 4vw, 48px);
+    pointer-events: auto;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #94a3b8;
+    padding: 6px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(8, 10, 16, 0.55);
+    backdrop-filter: blur(8px);
+    transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+  }
+
+  .ed-wp-link:hover {
+    color: #f8fafc;
+    border-color: var(--accent);
+    background: var(--accent-wash);
+  }
+
+  .ed-show-ui {
+    position: fixed;
+    top: clamp(14px, 2.8vh, 32px);
+    right: clamp(18px, 4vw, 48px);
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #cbd5e1;
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(8, 10, 16, 0.72);
+    cursor: pointer;
+    transition: opacity 220ms ease, color 140ms ease, border-color 140ms ease;
+  }
+
+  body.clean-mode.clean-peek .ed-show-ui {
+    opacity: 0.68;
+    pointer-events: auto;
+  }
+
+  body.clean-mode.clean-peek .ed-show-ui:hover {
+    opacity: 1;
+    color: #f8fafc;
+    border-color: var(--accent);
+  }
+
+  .ed-bottom {
+    position: fixed;
+    bottom: clamp(14px, 2.6vh, 28px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(880px, calc(100vw - 32px));
+    pointer-events: auto;
+  }
+
+  .ed-stage {
+    position: relative;
+    height: clamp(74px, 9.5vh, 96px);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ed-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    text-align: left;
+  }
+
+  .ed-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: clamp(10px, 1.3vw, 12px);
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    color: #94a3b8;
+    text-transform: uppercase;
+  }
+
+  .ed-rule-accent {
+    width: 24px;
+    height: 2px;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .ed-title-row {
+    margin-top: 5px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .ed-title {
+    flex: 1;
+    min-width: 0;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: clamp(20px, 3.2vw, 31px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: #f8fafc;
+    line-height: 1.08;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ed-kanji {
+    font-family: "Noto Sans JP", sans-serif;
+    font-size: clamp(21px, 3.4vw, 33px);
+    font-weight: 700;
+    line-height: 1.0;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    opacity: 0.90;
+    text-shadow: 0 0 20px var(--accent-wash);
+    text-align: right;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .ed-sub {
+    margin-top: 4px;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: clamp(12px, 1.7vw, 14.5px);
+    font-weight: 500;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Interactive 14-Stage Editorial Timeline */
+  .ed-timeline {
+    margin-top: 8px;
+    position: relative;
+    height: 20px;
+    display: flex;
+    align-items: center;
+  }
+
+  .ed-line {
+    width: 100%;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.11);
+    pointer-events: none;
+  }
+
+  .ed-ticks {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    align-items: center;
+  }
+
+  .ed-tick {
+    height: 20px;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    outline: none;
+  }
+
+  .ed-tick::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6.5px;
+    height: 7px;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.22);
+    transition: background 120ms ease;
+  }
+
+  .ed-tick:last-child::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 6.5px;
+    height: 7px;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  .ed-tick:hover::before {
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .ed-tick-bar {
+    width: 100%;
+    height: 1.5px;
+    background: transparent;
+    transition: background 140ms ease, height 140ms ease, box-shadow 140ms ease;
+  }
+
+  .ed-tick:hover .ed-tick-bar {
+    height: 2px;
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  .ed-tick.active-seg::before {
+    display: none;
+  }
+
+  .ed-tick.active-seg .ed-tick-bar {
+    height: 2.5px;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  /* Named 14-Eye Selector Pill Strip */
+  .ed-pills {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+
+  @media (max-width: 680px) {
+    .ed-pills {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 2px;
+      touch-action: pan-x;
+    }
+    .ed-pills::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .ed-pill {
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 140ms ease, border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+  }
+
+  .ed-pill:hover {
+    color: #f8fafc;
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.055);
+  }
+
+  .ed-pill.is-active {
+    color: #f8fafc;
+    border-color: var(--accent);
+    background: var(--accent-wash);
+    box-shadow: 0 0 14px var(--accent-wash);
+  }
+
+  /* Compact Interactive Action & Mode Bar */
+  .ed-controls {
+    margin-top: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: clamp(9.5px, 1.25vw, 11px);
+    font-weight: 500;
+    letter-spacing: 0.11em;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+
+  .ed-ctrl-actions,
+  .ed-ctrl-hints {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .ed-ctrl-btn {
+    background: none;
+    border: none;
+    padding: 3px 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    letter-spacing: inherit;
+    color: #94a3b8;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 140ms ease;
+  }
+
+  .ed-ctrl-btn:hover,
+  .ed-ctrl-btn.is-on {
+    color: var(--accent);
+  }
+
+  .ed-ctrl-sep {
+    opacity: 0.45;
+  }
+
+  /* Exact 1080x1920 Portrait Lock for ?headless=1 Deterministic Capture */
+  body.headless,
+  body.headless #gl {
+    width: 1080px;
+    height: 1920px;
+  }
+  body.headless .ed-top-idx {
+    top: 132px;
+    left: 120px;
+    font-size: 12.5px;
+  }
+  body.headless .ed-wp-link,
+  body.headless .ed-show-ui,
+  body.headless .ed-pills,
+  body.headless .ed-controls {
+    display: none;
+  }
+  body.headless .ed-bottom {
+    top: 1478px;
+    bottom: auto;
+    left: 120px;
+    transform: none;
+    width: 840px;
+  }
+  body.headless .ed-stage { height: 112px; }
+  body.headless .ed-eyebrow { font-size: 12.5px; gap: 12px; }
+  body.headless .ed-rule-accent { width: 28px; }
+  body.headless .ed-title-row { margin-top: 8px; gap: 24px; }
+  body.headless .ed-title { font-size: 36px; }
+  body.headless .ed-kanji { font-size: 40px; }
+  body.headless .ed-sub { margin-top: 7px; font-size: 16.5px; }
+  body.headless .ed-timeline { margin-top: 11px; }
+</style>
+</head>
+<body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+
+<button type="button" class="ed-show-ui" id="btnShowUi">SHOW UI [H]</button>
+
+<div class="ui-layer" id="uiLayer">
+  <div class="ed-top-idx" id="edTopIdx">14 — 14</div>
+  <a href="wallpaper.html" target="_blank" rel="noopener" class="ed-wp-link">WALLPAPER VERSION ↗</a>
+
+  <div class="ed-bottom">
+    <div class="ed-stage">
+      <div class="ed-wrap" id="edWrapPrev" style="opacity:0">
+        <div class="ed-eyebrow"><span class="ed-rule-accent"></span><span id="edEyePrev"></span></div>
+        <div class="ed-title-row">
+          <div class="ed-title" id="edTitlePrev"></div>
+          <div class="ed-kanji" id="edKanjiPrev"></div>
+        </div>
+        <div class="ed-sub" id="edSubPrev"></div>
+      </div>
+      <div class="ed-wrap" id="edWrapCurr">
+        <div class="ed-eyebrow"><span class="ed-rule-accent"></span><span id="edEyeCurr">14 / 14  ·  ŌTSUTSUKI · KAGUYA</span></div>
+        <div class="ed-title-row">
+          <div class="ed-title" id="edTitleCurr">Rinne Sharingan</div>
+          <div class="ed-kanji" id="edKanjiCurr" style="font-size:36px">輪廻写輪眼</div>
+        </div>
+        <div class="ed-sub" id="edSubCurr">Kaguya · Infinite Tsukuyomi</div>
+      </div>
+    </div>
+
+    <div class="ed-timeline" id="edTimeline">
+      <div class="ed-line"></div>
+      <div class="ed-ticks" id="edTicks"></div>
+    </div>
+
+    <div class="ed-pills" id="edPills">
+      <button type="button" class="ed-pill is-active" id="pillCycle">⟳ Cycle All</button>
+    </div>
+
+    <div class="ed-controls" id="edControls">
+      <div class="ed-ctrl-actions">
+        <button type="button" class="ed-ctrl-btn" id="btnReplay">[REPLAY ABILITY]</button>
+        <span class="ed-ctrl-sep">·</span>
+        <button type="button" class="ed-ctrl-btn" id="btnBlink">[BLINK]</button>
+        <span class="ed-ctrl-sep">·</span>
+        <button type="button" class="ed-ctrl-btn" id="btnGlitch">[GLITCH]</button>
+        <span class="ed-ctrl-sep">·</span>
+        <button type="button" class="ed-ctrl-btn" id="btnSound">[SOUND: OFF]</button>
+        <span class="ed-ctrl-sep">·</span>
+        <button type="button" class="ed-ctrl-btn" id="btnClean">[HIDE UI: H]</button>
+      </div>
+      <div class="ed-ctrl-hints">
+        <span>MOVE TO TRACK</span>
+        <span class="ed-ctrl-sep">·</span>
+        <span>CLICK EYE TO EVOLVE</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const PARAMS = new URLSearchParams(window.location.search);
+  const IS_HEADLESS = PARAMS.get('headless') === '1';
+  const IS_WALLPAPER_ENV = Boolean(
+    window.__WALLPAPER_MODE__ === true ||
+    PARAMS.get('wallpaper') === '1' ||
+    PARAMS.get('clean') === '1' ||
+    typeof window.wallpaperRegisterAudioListener === 'function' ||
+    typeof window.livelyCurrentTrack !== 'undefined' ||
+    navigator.userAgent.toLowerCase().includes('lively')
+  );
+
+  if (IS_HEADLESS) document.body.classList.add('headless');
+  if (IS_WALLPAPER_ENV && !IS_HEADLESS) document.body.classList.add('wallpaper-mode');
+
+  let cleanMode = IS_WALLPAPER_ENV && !IS_HEADLESS;
+  if (cleanMode) document.body.classList.add('clean-mode');
+
+  let W = 1080, H = 1920;
+  let GRID_COLS = 135, GRID_ROWS = 135;
+  const CELL_BASE_W = 8.0, CELL_BASE_H = 1920 / 135;
+  const LOOP_DUR = 32.0;
+
+  const DENSITY_GLYPHS = [' ', '.', ':', ';', 'i', '+', '=', 'c', 'x', 'o', 'X', '0', '8', '%', '@'];
+  const EDGE_GLYPHS = ['-', '/', '|', '\\'];
+  const ALL_GLYPHS = DENSITY_GLYPHS.concat(EDGE_GLYPHS); // 19 glyphs
+
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl2', {
+    antialias: false,
+    alpha: false,
+    depth: false,
+    stencil: false,
+    preserveDrawingBuffer: IS_HEADLESS,
+    powerPreference: 'high-performance'
+  });
+  if (!gl) throw new Error('WebGL2 unavailable');
+
+  function buildGlyphAtlasTexture() {
+    const ss = 4;
+    const gw = Math.round(CELL_BASE_W * ss);
+    const gh = Math.round(CELL_BASE_H * ss);
+    const cols = ALL_GLYPHS.length;
+    const c = document.createElement('canvas');
+    c.width = gw * cols;
+    c.height = gh;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 44px "JetBrains Mono", "Cascadia Mono", "Consolas", "Courier New", monospace';
+    for (let i = 0; i < cols; i++) {
+      const ch = ALL_GLYPHS[i];
+      if (ch === ' ') continue;
+      ctx.fillText(ch, i * gw + gw * 0.5, gh * 0.52);
+    }
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return tex;
+  }
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(s) + '\n' + src);
+    }
+    return s;
+  }
+  function link(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(p));
+    }
+    return p;
+  }
+  function getUniforms(prog, names) {
+    const map = {};
+    for (const n of names) map[n] = gl.getUniformLocation(prog, n);
+    return map;
+  }
+
+  const hasColorFloat = Boolean(gl.getExtension('EXT_color_buffer_float'));
+  gl.getExtension('OES_texture_float_linear');
+  function makeFBO(w, h) {
+    const useHF = hasColorFloat;
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (useHF) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    } else {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    if (useHF && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    }
+    return { fbo, tex, w, h };
+  }
+  function destroyFBO(obj) {
+    if (!obj) return;
+    gl.deleteFramebuffer(obj.fbo);
+    gl.deleteTexture(obj.tex);
+  }
+
+  const QUAD_VS = `#version 300 es
+  layout(location=0) in vec2 aPos;
+  out vec2 vUv;
+  void main() {
+    vUv = aPos * 0.5 + 0.5;
+    gl_Position = vec4(aPos, 0.0, 1.0);
+  }`;
+
+  const SCENE_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  uniform vec2 uRes;
+  uniform float uTime;
+  uniform vec2 uGaze;
+  uniform float uBlink;
+  uniform float uSquint;
+  uniform float uCleanMode;
+  uniform int uEyeMode;
+  uniform float uTomoeCount;
+  uniform float uRot;
+  uniform float uWake;
+  uniform float uMangekyo;
+  uniform float uTearProg;
+  uniform float uCrossExt;
+  uniform float uByakuganSpread;
+  uniform float uByakuganPulse;
+  uniform float uBloomPulse;
+  uniform vec4 uShockwaves[2];
+  uniform vec2 uShockB[2];
+
+  const float PI = 3.14159265359;
+  const float TAU = 6.28318530718;
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+  float noise2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+      mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+      f.y
+    );
+  }
+  float fbm(vec2 p) {
+    float s = 0.0, a = 0.5;
+    mat2 m = mat2(0.8, 0.6, -0.6, 0.8);
+    for (int i = 0; i < 4; i++) {
+      s += a * noise2(p);
+      p = m * p * 2.03;
+      a *= 0.5;
+    }
+    return s;
+  }
+
+  vec2 rotCW(vec2 uv, float cwAng) {
+    float c = cos(cwAng), s = sin(cwAng);
+    return vec2(c * uv.x + s * uv.y, -s * uv.x + c * uv.y);
+  }
+
+  float sdMagatama(vec2 uv, float cwAng, float rCenter, float headR, float arcLen) {
+    vec2 q = rotCW(uv, -cwAng);
+    float dHead = length(q - vec2(rCenter, 0.0)) - headR;
+    float a = atan(q.y, q.x);
+    float r = length(q);
+    float t = clamp(a / max(arcLen, 0.001), 0.0, 1.0);
+    float rCurve = rCenter + 0.022 * sin(t * PI) - 0.040 * t * t;
+    float w = mix(headR * 0.82, 0.005, pow(t, 1.05));
+    float angDist = 0.0;
+    if (a < 0.0) angDist = -a * r;
+    else if (a > arcLen) angDist = (a - arcLen) * r;
+    float dTail = length(vec2(abs(r - rCurve), angDist)) - w;
+    return min(dHead, dTail);
+  }
+
+  float sdItachiBlade(vec2 uv, float cwAng) {
+    vec2 q = rotCW(uv, -cwAng);
+    float r = length(q);
+    float a = atan(q.y, q.x);
+    float rNorm = clamp((r - 0.16) / 0.78, 0.0, 1.0);
+    float spineAng = 1.05 * pow(rNorm, 1.18);
+    float da = mod(a - spineAng + PI, TAU) - PI;
+    float bladeHalfAng = mix(0.36, 0.025, pow(rNorm, 0.72)) * smoothstep(0.12, 0.22, r) * (1.0 - smoothstep(0.84, 0.95, r));
+    float dBlade = (abs(da) - bladeHalfAng) * max(r, 0.22);
+    dBlade = max(dBlade, r - 0.94);
+    dBlade = max(dBlade, 0.15 - r);
+    return dBlade;
+  }
+
+  float sdKamuiBlade(vec2 uv, float cwAng) {
+    vec2 q = rotCW(uv, -cwAng);
+    float r = length(q);
+    float a = atan(q.y, q.x);
+    float rNorm = clamp((r - 0.21) / 0.75, 0.0, 1.0);
+    float spineAng = -1.68 * pow(rNorm, 1.45);
+    float da = mod(a - spineAng + PI, TAU) - PI;
+    float halfAng = mix(0.30, 0.06, pow(rNorm, 0.85)) * smoothstep(0.19, 0.26, r) * (1.0 - smoothstep(0.88, 0.97, r));
+    float dArm = (abs(da) - halfAng) * max(r, 0.25);
+    dArm = max(dArm, r - 0.96);
+    dArm = max(dArm, 0.20 - r);
+    return dArm;
+  }
+
+  float sdVesica(vec2 uv, float ang, float rx, float ry) {
+    vec2 q = rotCW(uv, -ang);
+    float d1 = length(q - vec2(0.0, rx - ry)) - rx;
+    float d2 = length(q + vec2(0.0, rx - ry)) - rx;
+    return max(d1, d2);
+  }
+
+  float sdSeg(vec2 p, vec2 a, vec2 b) {
+    vec2 pa = p - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+    return length(pa - ba * h);
+  }
+
+  float sdCapillaryVeins(vec2 p) {
+    float a = atan(p.y, p.x);
+    float r = length(p);
+    vec2 wp = vec2(a * 3.6 + fbm(p * 4.5) * 1.3, r * 6.5 + fbm(p * 5.8 + 3.1) * 1.1);
+    float v1 = abs(sin(wp.x * 2.2 + fbm(wp * 1.6) * 3.0));
+    float v2 = abs(sin(wp.x * 4.8 - fbm(wp * 2.7 + 7.4) * 2.6));
+    float l1 = smoothstep(0.11, 0.015, v1) * smoothstep(0.45, 0.78, r);
+    float l2 = smoothstep(0.08, 0.012, v2) * smoothstep(0.58, 0.88, r);
+    return clamp(l1 * 0.85 + l2 * 0.65, 0.0, 1.0);
+  }
+
+  vec2 sdByakuganSocketVeins(vec2 rel, float upperLidY, float lowerLidY, float cornerTilt, float spread, float pulseAmt, float time) {
+    if (spread <= 0.005) return vec2(0.0);
+    float dVert = max(rel.y - upperLidY, lowerLidY - rel.y);
+    float dSocket = (abs(rel.x) < 0.90)
+      ? max(0.0, dVert)
+      : length(vec2(abs(rel.x) - 0.90, max(0.0, abs(rel.y - cornerTilt) - 0.03)));
+
+    float outerBias = smoothstep(-0.25, 0.72, rel.x);
+    float maxReach = mix(0.45, 0.92, outerBias);
+
+    float ang = atan(rel.y, rel.x * 0.72);
+    float w1 = fbm(vec2(ang * 2.6, dSocket * 3.8 + 1.2));
+    float w2 = fbm(rel * 4.8 + vec2(3.1, 7.4));
+    float angW = ang + (w1 - 0.5) * 0.48;
+
+    float t1 = abs(sin(angW * 6.5 + (w2 - 0.5) * 0.6));
+    float trunk = smoothstep(0.24 - 0.10 * dSocket, 0.02, t1) * (1.0 - smoothstep(0.32, 0.68, dSocket));
+
+    float t2 = abs(sin(angW * 13.0 + sin(dSocket * 9.0) * 0.65 + (w2 - 0.5) * 1.4));
+    float fork1 = smoothstep(0.21 - 0.08 * dSocket, 0.02, t2) * smoothstep(0.06, 0.22, dSocket);
+
+    float t3 = abs(sin(angW * 24.0 - fbm(rel * 7.2) * 1.9));
+    float fork2 = smoothstep(0.17, 0.015, t3) * smoothstep(0.22, 0.42, dSocket);
+
+    float vessels = clamp(trunk * 1.0 + fork1 * 0.85 + fork2 * 0.68, 0.0, 1.0);
+    float zoneWeight = mix(0.42, 1.0, outerBias) * smoothstep(-0.88, -0.30, rel.x);
+    float rimEnv = smoothstep(0.012, 0.052, dSocket) * (1.0 - smoothstep(maxReach * 0.62, maxReach, dSocket));
+
+    float front = spread * maxReach;
+    float growthMask = smoothstep(front, max(0.001, front - 0.13), dSocket);
+    float tipSurge = exp(-pow((dSocket - front) / 0.08, 2.0)) * sin(PI * spread) * vessels * zoneWeight;
+
+    float wavePulse = mix(1.0, 0.82 + 0.24 * sin(dSocket * 16.0 - time * 10.0), pulseAmt);
+    float alpha = vessels * zoneWeight * rimEnv * growthMask * wavePulse;
+    return vec2(alpha, tipSurge);
+  }
+
+  void main() {
+    bool isLandscape = uRes.x > uRes.y;
+    vec2 p = isLandscape
+      ? (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 2.55
+      : (vUv - 0.5) * vec2(1.0, uRes.y / uRes.x) * 2.0;
+    vec2 eyeC = (uCleanMode > 0.5) ? vec2(0.0, 0.0) : vec2(0.0, isLandscape ? 0.24 : 0.16);
+    vec2 rel = p - eyeC;
+
+    float R_eye = 0.90;
+    float nx = clamp(rel.x / R_eye, -1.0, 1.0);
+    float arch = pow(max(0.0, 1.0 - nx * nx), 0.72);
+
+    float innerDip = -0.055 * smoothstep(-0.30, -0.98, nx);
+    float outerSweep = 0.048 * smoothstep(0.30, 0.98, nx);
+    float cornerTilt = innerDip + outerSweep;
+
+    float squintScale = 1.0 - 0.26 * uSquint;
+    float upperOpenY = arch * 0.43 * squintScale + cornerTilt;
+    float lowerOpenY = -arch * 0.36 * squintScale + cornerTilt;
+
+    float meetY = mix(lowerOpenY, upperOpenY, 0.20);
+    float upperLidY = mix(upperOpenY, meetY, uBlink);
+    float lowerLidY = mix(lowerOpenY, meetY, uBlink);
+
+    float inCanthus = step(abs(rel.x), R_eye * 0.995);
+    float dUpper = upperLidY - rel.y;
+    float dLower = rel.y - lowerLidY;
+    float lidGap = max(0.0, upperLidY - lowerLidY);
+    float insideAperture = smoothstep(-0.005, 0.006, min(dUpper, dLower)) * inCanthus * smoothstep(0.002, 0.018, lidGap);
+
+    vec3 themeGlow = vec3(1.0, 0.14, 0.22);
+    if (uEyeMode == 4) themeGlow = vec3(0.78, 0.72, 0.92);
+    else if (uEyeMode == 5) themeGlow = vec3(0.22, 0.78, 1.0);
+    else if (uEyeMode == 6 || uEyeMode == 7) themeGlow = vec3(0.98, 0.65, 0.08);
+    else if (uEyeMode == 8) themeGlow = vec3(0.72, 0.50, 0.96);
+
+    vec3 col = vec3(0.0);
+    float inkMask = 0.0;
+
+    float r2 = dot(rel, rel);
+    if (insideAperture > 0.001 && r2 < R_eye * R_eye) {
+      vec3 N = vec3(rel / R_eye, sqrt(max(0.0, 1.0 - r2 / (R_eye * R_eye))));
+
+      float cy = cos(-uGaze.x), sy = sin(-uGaze.x);
+      float cp = cos(-uGaze.y), sp = sin(-uGaze.y);
+      vec3 N1 = vec3(N.x * cy + N.z * sy, N.y, -N.x * sy + N.z * cy);
+      vec3 L = vec3(N1.x, N1.y * cp - N1.z * sp, N1.y * sp + N1.z * cp);
+
+      vec3 lightDir = normalize(vec3(-0.20, 0.34, 0.92));
+      float diff = clamp(dot(N, lightDir) * 0.50 + 0.55, 0.28, 1.0);
+      float rimAO = smoothstep(0.06, 0.58, N.z);
+      float openSpan = max(0.08, upperOpenY - lowerOpenY);
+      float upperShadow = mix(0.20, 1.0, smoothstep(0.0, 0.24 * openSpan, dUpper));
+      float lowerShadow = mix(0.58, 1.0, smoothstep(0.0, 0.08 * openSpan, dLower));
+      float lidAO = upperShadow * lowerShadow;
+
+      float R_iris = 0.435;
+      vec2 u = L.xy / R_iris;
+      float r = length(u);
+      float a = atan(u.y, u.x);
+
+      vec3 scleraCol = mix(vec3(0.38, 0.33, 0.29), vec3(0.92, 0.89, 0.82), diff * rimAO);
+      float vein = sdCapillaryVeins(L.xy / R_iris * 0.55);
+      float veinAmt = (uEyeMode == 4 || uEyeMode == 5) ? 0.0 : ((uEyeMode == 6 || uEyeMode == 7) ? 0.20 : 0.72);
+      scleraCol = mix(scleraCol, vec3(0.84, 0.06, 0.09), vein * veinAmt);
+
+      float caruncle = smoothstep(-0.75, -0.94, nx) * exp(-pow((rel.y - cornerTilt) * 18.0, 2.0));
+      vec3 caruncleCol = (uEyeMode == 4) ? vec3(0.76, 0.74, 0.86) : ((uEyeMode == 5) ? vec3(0.66, 0.78, 0.90) : vec3(0.75, 0.22, 0.24));
+      scleraCol = mix(scleraCol, caruncleCol, caruncle * 0.82);
+
+      if (uEyeMode == 4) {
+        scleraCol = mix(vec3(0.62, 0.58, 0.72), vec3(0.96, 0.94, 0.99), diff * rimAO);
+      }
+
+      float irisMask = 1.0 - smoothstep(0.975, 1.025, r);
+      float limbalRing = smoothstep(0.88, 0.93, r) * (1.0 - smoothstep(0.98, 1.03, r));
+      float fibA = a + uRot * 0.25;
+      float fibers = 0.70 + 0.18 * sin(fibA * 40.0 + noise2(vec2(fibA * 4.0, r * 8.0)) * 2.0) + 0.12 * sin(fibA * 80.0 - r * 14.0);
+      float irisGrad = smoothstep(0.14, 0.52, r) * (1.0 - smoothstep(0.76, 0.98, r) * 0.35);
+
+      vec3 irisCol = mix(vec3(0.55, 0.05, 0.09), vec3(0.98, 0.11, 0.20), fibers);
+      irisCol = mix(irisCol, vec3(1.0, 0.25, 0.30), irisGrad * fibers * 0.65);
+
+      float pupilVoid = 0.0;
+
+      if (uEyeMode == 0) {
+        irisCol = mix(irisCol, vec3(0.02, 0.004, 0.008), limbalRing * 0.9);
+        inkMask = max(inkMask, limbalRing * irisMask * 0.85);
+
+        float innerRing = smoothstep(0.012, 0.003, abs(r - 0.56)) * (1.0 - uMangekyo);
+        irisCol = mix(irisCol, vec3(0.20, 0.015, 0.025), innerRing * 0.75);
+
+        float morph = smoothstep(0.0, 1.0, uMangekyo);
+        float dAllTomoe = 1.0;
+        float wakeGlow = 0.0;
+
+        for (int k = 0; k < 3; k++) {
+          float fk = float(k);
+          float vis = clamp(uTomoeCount - fk, 0.0, 1.0);
+          if (vis > 0.001) {
+            float effCount = max(1.0, min(3.0, uTomoeCount));
+            float cwAng = uRot + fk * (TAU / effCount);
+            float sc = smoothstep(0.0, 1.0, vis);
+
+            float dT = sdMagatama(u, cwAng, mix(0.56, 0.44, morph), 0.125 * sc * mix(1.0, 0.85, morph), mix(0.78, 1.15, morph));
+            float dB = sdItachiBlade(u, cwAng);
+            float dShape = mix(dT, dB, smoothstep(0.22, 0.86, morph));
+            dAllTomoe = min(dAllTomoe, dShape);
+
+            if (uWake > 0.01) {
+              vec2 q = rotCW(u, -cwAng);
+              float qa = atan(q.y, q.x);
+              float qr = length(q);
+              float trail = smoothstep(0.0, 0.25, qa) * (1.0 - smoothstep(0.25, 1.55, qa));
+              float ringBand = exp(-pow((qr - 0.56) / 0.085, 2.0));
+              wakeGlow = max(wakeGlow, trail * ringBand * uWake);
+            }
+          }
+        }
+
+        irisCol = mix(irisCol, vec3(0.32, 0.02, 0.04), wakeGlow * 0.85);
+
+        float hubR = mix(0.20, 0.23, morph);
+        float dHub = r - hubR;
+        float dVoid = min(dAllTomoe, dHub);
+        float centerDot = (1.0 - smoothstep(0.062, 0.088, r)) * smoothstep(0.35, 0.90, morph);
+        pupilVoid = (1.0 - smoothstep(-0.012, 0.014, dVoid)) * (1.0 - centerDot);
+        irisCol = mix(irisCol, vec3(1.0, 0.22, 0.28) * 1.25, centerDot);
+      }
+      else if (uEyeMode == 1) {
+        irisCol = mix(irisCol, vec3(0.02, 0.004, 0.008), limbalRing * 0.92);
+        inkMask = max(inkMask, limbalRing * irisMask * 0.85);
+        float swirlF = 0.72 + 0.25 * sin((a + r * 3.5 - uRot * 0.4) * 32.0);
+        irisCol = mix(vec3(0.50, 0.04, 0.08), vec3(1.0, 0.16, 0.24), swirlF);
+
+        float dBlades = 1.0;
+        for (int k = 0; k < 3; k++) {
+          dBlades = min(dBlades, sdKamuiBlade(u, uRot + float(k) * (TAU / 3.0)));
+        }
+        float dCenterPupil = r - 0.135;
+        float dConnRing = abs(r - 0.245) - 0.048;
+        float dKamuiVoid = min(dCenterPupil, min(dConnRing, dBlades));
+        pupilVoid = 1.0 - smoothstep(-0.012, 0.014, dKamuiVoid);
+      }
+      else if (uEyeMode == 2) {
+        irisCol = vec3(0.02, 0.004, 0.008);
+        inkMask = max(inkMask, irisMask * 0.92);
+
+        float outerCrimsonRing = smoothstep(0.87, 0.90, r) * (1.0 - smoothstep(0.955, 0.985, r));
+
+        float dStar = 1.0;
+        float overlapLine = 0.0;
+        float dV[3];
+        for (int k = 0; k < 3; k++) {
+          float ang = uRot + float(k) * (PI / 3.0);
+          dV[k] = max(sdVesica(u, ang, 1.65, 0.24), r - 0.90);
+          dStar = min(dStar, dV[k]);
+        }
+        for (int k = 0; k < 3; k++) {
+          int k2 = (k + 1) % 3;
+          float insideOther = 1.0 - smoothstep(-0.01, 0.015, dV[k2]);
+          overlapLine = max(overlapLine, smoothstep(0.022, 0.004, abs(dV[k])) * insideOther);
+        }
+        float redStarMask = (1.0 - smoothstep(-0.012, 0.014, dStar)) * (1.0 - overlapLine * 0.92);
+
+        float dInnerBlades = 1.0;
+        for (int k = 0; k < 3; k++) {
+          float ang = uRot + float(k) * (TAU / 3.0);
+          dInnerBlades = min(dInnerBlades, sdItachiBlade(u / 0.64, ang) * 0.64);
+        }
+        float dInnerHub = r - 0.16;
+        float innerBlack = 1.0 - smoothstep(-0.012, 0.012, min(dInnerBlades, dInnerHub));
+        float centerPin = 1.0 - smoothstep(0.055, 0.078, r);
+
+        vec3 emsRed = mix(vec3(0.86, 0.06, 0.12), vec3(1.0, 0.25, 0.32), fibers * 0.6 + 0.4);
+        float brightRedArea = max(redStarMask * (1.0 - innerBlack), outerCrimsonRing);
+        irisCol = mix(irisCol, emsRed, brightRedArea);
+        irisCol = mix(irisCol, vec3(0.02, 0.004, 0.008), limbalRing * 0.92);
+        irisCol = mix(irisCol, vec3(1.0, 0.28, 0.34) * 1.25, centerPin);
+        inkMask = max(0.0, irisMask * (1.0 - brightRedArea) * (1.0 - centerPin) * 0.92);
+        pupilVoid = 0.0;
+      }
+      else if (uEyeMode == 3) {
+        irisCol = mix(irisCol, vec3(0.02, 0.004, 0.008), limbalRing * 0.92);
+        inkMask = max(inkMask, limbalRing * irisMask * 0.85);
+
+        float dOuterRing = abs(r - 0.72) - 0.048;
+        float dHub = r - 0.20;
+        float dBars = 1.0;
+        float dTomoe = 1.0;
+
+        for (int k = 0; k < 3; k++) {
+          float ang = uRot + float(k) * (TAU / 3.0);
+          vec2 q = rotCW(u, -ang);
+          float dBar = sdSeg(q, vec2(0.14, 0.0), vec2(0.73, 0.0)) - 0.068;
+          dBars = min(dBars, dBar);
+          dTomoe = min(dTomoe, sdMagatama(u, ang, 0.72, 0.125, 0.62));
+        }
+        float dMadaraVoid = min(min(dOuterRing, dHub), min(dBars, dTomoe));
+        pupilVoid = 1.0 - smoothstep(-0.012, 0.014, dMadaraVoid);
+      }
+      else if (uEyeMode == 4) {
+        float rBya = r * mix(1.0, 1.12, uByakuganSpread);
+        vec3 byaBase = mix(vec3(0.76, 0.72, 0.88), vec3(0.95, 0.93, 0.99), fibers * 0.55 + 0.40);
+        float sharpBoost = mix(1.0, 1.38, uByakuganSpread);
+        float irisEdge = smoothstep(0.055, 0.008, abs(rBya - 0.96));
+        float pupilEdge = smoothstep(0.032, 0.006, abs(rBya - 0.27));
+        irisCol = mix(byaBase, vec3(0.46, 0.40, 0.64), clamp(irisEdge * 0.85 * sharpBoost, 0.0, 0.95));
+        irisCol = mix(irisCol, vec3(0.58, 0.52, 0.76), clamp(pupilEdge * 0.68 * sharpBoost, 0.0, 0.90));
+        pupilVoid = 0.0;
+      }
+      else if (uEyeMode == 5) {
+        vec3 tenOuter = vec3(0.06, 0.34, 0.78);
+        vec3 tenMid = vec3(0.22, 0.78, 1.0);
+        vec3 tenCore = vec3(0.90, 0.98, 1.0);
+        float aRot = a + uRot * 0.25;
+        float petals = pow(0.5 + 0.5 * cos(aRot * 8.0), 2.4);
+        float petalRing = smoothstep(0.18, 0.82, r) * (1.0 - smoothstep(0.78, 0.98, r));
+        float innerLotus = pow(0.5 + 0.5 * cos((aRot + PI / 8.0) * 8.0), 3.0) * smoothstep(0.15, 0.45, r) * (1.0 - smoothstep(0.45, 0.65, r));
+
+        irisCol = mix(tenOuter, tenMid, fibers * 0.7 + 0.2);
+        irisCol = mix(irisCol, tenCore, petals * petalRing * 0.88);
+        irisCol = mix(irisCol, vec3(0.98, 1.0, 1.0), innerLotus * 0.90);
+        float coreGlow = 1.0 - smoothstep(0.14, 0.24, r);
+        irisCol = mix(irisCol, vec3(0.96, 0.99, 1.0) * 1.25, coreGlow);
+        irisCol = mix(irisCol, vec3(0.02, 0.10, 0.24), limbalRing * 0.85);
+        inkMask = max(inkMask, limbalRing * irisMask * 0.75);
+        pupilVoid = 0.0;
+      }
+      else if (uEyeMode == 6) {
+        irisCol = mix(vec3(0.76, 0.36, 0.02), vec3(1.0, 0.80, 0.16), fibers * 0.85 + 0.15);
+        irisCol = mix(irisCol, vec3(0.14, 0.05, 0.01), limbalRing * 0.88);
+        inkMask = max(inkMask, limbalRing * irisMask * 0.78);
+        float dBar = length(vec2(max(0.0, abs(u.x) - 0.36), u.y)) - 0.105;
+        pupilVoid = 1.0 - smoothstep(-0.012, 0.014, dBar);
+      }
+      else if (uEyeMode == 7) {
+        vec3 kOrange = mix(vec3(0.86, 0.22, 0.02), vec3(1.0, 0.62, 0.06), fibers * 0.8 + 0.2);
+        vec3 sixGold = mix(vec3(0.88, 0.48, 0.04), vec3(1.0, 0.86, 0.18), fibers * 0.85 + 0.15);
+        irisCol = mix(kOrange, sixGold, uCrossExt);
+        irisCol = mix(irisCol, vec3(0.14, 0.03, 0.01), limbalRing * 0.9);
+        inkMask = max(inkMask, limbalRing * irisMask * 0.82);
+
+        float slitY = clamp(u.y / 0.68, -1.0, 1.0);
+        float slitW = 0.092 * pow(max(0.0, 1.0 - slitY * slitY), 0.55);
+        float dVert = max(abs(u.x) - slitW, abs(u.y) - 0.66);
+
+        float barLen = 0.42 * smoothstep(0.0, 1.0, uCrossExt);
+        float dHoriz = length(vec2(max(0.0, abs(u.x) - barLen), u.y)) - 0.088 * smoothstep(0.05, 0.4, uCrossExt);
+        float dCross = (uCrossExt > 0.02) ? min(dVert, dHoriz) : dVert;
+        pupilVoid = 1.0 - smoothstep(-0.012, 0.014, dCross);
+      }
+      else if (uEyeMode == 8) {
+        float rFull = length(L.xy) / R_iris;
+        vec3 rinnCol = mix(vec3(0.46, 0.34, 0.62), vec3(0.86, 0.74, 0.98), diff * rimAO);
+        float dR1 = abs(rFull - 0.36) - 0.024;
+        float dR2 = abs(rFull - 0.66) - 0.024;
+        float dR3 = abs(rFull - 0.98) - 0.024;
+        float dR4 = abs(rFull - 1.34) - 0.024;
+        float dRings = min(min(dR1, dR2), min(dR3, dR4));
+        float rinnRing = 1.0 - smoothstep(-0.008, 0.014, dRings);
+        float centerPupil = 1.0 - smoothstep(0.095, 0.118, rFull);
+        float rVoid = max(rinnRing, centerPupil);
+
+        scleraCol = rinnCol;
+        irisCol = rinnCol;
+        pupilVoid = rVoid;
+        inkMask = max(inkMask, rVoid);
+      }
+      else if (uEyeMode == 9) {
+        float rFull = length(L.xy) / R_iris;
+        vec3 rsBase = mix(vec3(0.54, 0.05, 0.10), vec3(1.0, 0.16, 0.26), diff * rimAO);
+        float dR1 = abs(rFull - 0.44) - 0.018;
+        float dR2 = abs(rFull - 0.76) - 0.018;
+        float dR3 = abs(rFull - 1.12) - 0.020;
+        float dRings = min(dR1, min(dR2, dR3));
+        float rsRing = 1.0 - smoothstep(-0.008, 0.012, dRings);
+        float centerPupil = 1.0 - smoothstep(0.095, 0.115, rFull);
+
+        float d9 = 1.0;
+        for (int k = 0; k < 3; k++) {
+          d9 = min(d9, sdMagatama(u, uRot + float(k) * (TAU / 3.0), 0.44, 0.095, 0.54));
+        }
+        for (int k = 0; k < 6; k++) {
+          d9 = min(d9, sdMagatama(u, -uRot * 0.5 + float(k) * (TAU / 6.0), 0.76, 0.098, 0.48));
+        }
+        float tomoe9 = 1.0 - smoothstep(-0.010, 0.012, d9);
+        float rsVoid = max(max(rsRing, centerPupil), tomoe9);
+
+        scleraCol = rsBase;
+        irisCol = rsBase;
+        pupilVoid = rsVoid;
+        inkMask = max(inkMask, rsVoid);
+      }
+
+      irisCol = mix(irisCol, vec3(0.012, 0.004, 0.008), pupilVoid);
+      if (uEyeMode == 8 || uEyeMode == 9) {
+        scleraCol = mix(scleraCol, vec3(0.012, 0.004, 0.008), pupilVoid);
+      }
+      inkMask = max(inkMask, pupilVoid * (uEyeMode >= 8 ? 1.0 : irisMask));
+
+      vec2 specP = (L.xy - vec2(-0.15, 0.16) + uGaze * 0.04);
+      float spec1 = exp(-dot(specP, specP) * 310.0);
+      vec2 specP2 = (L.xy - vec2(0.13, -0.13) + uGaze * 0.03);
+      float spec2 = exp(-dot(specP2, specP2) * 560.0) * 0.40;
+      float spec = (spec1 + spec2) * (1.0 - uBlink);
+
+      vec3 eyeCol = (uEyeMode >= 8) ? scleraCol : mix(scleraCol, irisCol, irisMask);
+      eyeCol *= lidAO;
+      eyeCol += vec3(1.0, 0.98, 0.96) * spec * 1.10;
+      eyeCol += themeGlow * (0.14 * uBloomPulse * irisMask * (1.0 - pupilVoid * 0.92));
+
+      col = eyeCol * insideAperture;
+      inkMask *= insideAperture;
+    }
+
+    float upperLash = exp(-abs(rel.y - upperLidY - 0.006) * 78.0) * inCanthus * (1.0 - uBlink * 0.45);
+    float lowerRim  = exp(-abs(rel.y - lowerLidY) * 105.0) * inCanthus * (1.0 - uBlink * 0.55);
+    float closedSeam = exp(-abs(rel.y - meetY) * 125.0) * inCanthus * smoothstep(0.75, 1.0, uBlink);
+    vec3 rimCol = themeGlow * 0.52;
+    col += rimCol * (upperLash * 0.72 + lowerRim * 0.35 + closedSeam * 0.95);
+
+    if (uEyeMode == 6) {
+      float upDist = max(0.0, rel.y - upperLidY);
+      float loDist = max(0.0, lowerLidY - rel.y);
+      float upperBand = exp(-upDist * 6.8) * smoothstep(R_eye * 1.15, R_eye * 0.35, abs(rel.x)) * step(upperLidY - 0.02, rel.y);
+      float lowerBand = exp(-loDist * 11.5) * smoothstep(-0.35, 0.85, nx) * smoothstep(R_eye * 1.10, R_eye * 0.40, abs(rel.x)) * step(rel.y, lowerLidY + 0.02) * 0.42;
+      float wingSlope = rel.y - (cornerTilt + 0.12 * max(0.0, rel.x / R_eye - 0.65));
+      float wingR = smoothstep(0.50, 0.96, rel.x / R_eye) * exp(-pow(wingSlope * 10.5, 2.0)) * (1.0 - smoothstep(1.06, 1.28, rel.x / R_eye));
+      float sagePigment = clamp((upperBand + lowerBand) * (1.0 - insideAperture) + wingR * 0.95 * (1.0 - insideAperture), 0.0, 1.0);
+      col += vec3(0.96, 0.25, 0.05) * sagePigment * (0.74 + 0.26 * fbm(rel * 10.0));
+    }
+
+    if (uEyeMode == 4) {
+      vec2 bVein = sdByakuganSocketVeins(rel, upperLidY, lowerLidY, cornerTilt, uByakuganSpread, uByakuganPulse, uTime);
+      float outMask = 1.0 - insideAperture * 0.92;
+      col += (vec3(0.86, 0.78, 1.0) * bVein.x * 1.75 + vec3(0.96, 0.92, 1.0) * bVein.y * 1.45) * outMask;
+    }
+
+    if (uTearProg > 0.001) {
+      float tnx = -0.22;
+      float tarch = pow(max(0.0, 1.0 - tnx * tnx), 0.72);
+      float tid = -0.055 * smoothstep(-0.30, -0.98, tnx);
+      float startY = -tarch * 0.36 * squintScale + tid;
+      float dropDist = pow(uTearProg, 1.55) * 0.82;
+      float maxLen = max(0.02, dropDist);
+      float distDown = startY - rel.y;
+      if (distDown >= -0.015 && distDown <= maxLen + 0.06) {
+        float tx = tnx * R_eye + 0.06 * pow(max(0.0, distDown), 1.35) + sin(distDown * 9.0) * 0.010;
+        float dx = abs(rel.x - tx);
+        float wMeniscus = mix(0.038, 0.018, smoothstep(0.0, 0.14, distDown));
+        float trailFade = (1.0 - smoothstep(0.0, maxLen, distDown)) * 0.58 + smoothstep(0.0, maxLen, distDown) * 0.88;
+        float stream = smoothstep(wMeniscus, 0.004, dx) * step(distDown, dropDist) * trailFade;
+        float head = exp(-pow((distDown - dropDist) * 24.0, 2.0)) * smoothstep(0.040, 0.005, dx);
+        float dropGlint = exp(-pow((distDown - dropDist + 0.012) * 55.0, 2.0)) * exp(-pow(dx * 55.0, 2.0));
+        float tearVal = clamp(stream * 0.78 + head * 1.25, 0.0, 1.3) * (1.0 - insideAperture * 0.92);
+        col += vec3(1.0, 0.08, 0.14) * tearVal + vec3(1.0, 0.62, 0.65) * dropGlint * 0.75 * (1.0 - insideAperture * 0.92);
+      }
+    }
+
+    for (int i = 0; i < 2; i++) {
+      float age = uShockwaves[i].x;
+      float str = uShockwaves[i].y;
+      if (str > 0.001 && age >= 0.0 && age < 0.75) {
+        float u = clamp(age / 0.75, 0.0, 1.0);
+        float waveR = 0.20 + 1.45 * (1.0 - pow(1.0 - u, 3.2));
+        float d = length(rel) - waveR;
+        float leadRim = exp(-pow(max(0.0, d) / 0.026, 2.0));
+        float sigmaWake = mix(0.085, 0.185, u);
+        float wake = exp(-pow(min(0.0, d) / sigmaWake, 2.0)) * 0.78;
+        float ringEnv = (d >= 0.0) ? leadRim : wake;
+        float fadeOut = smoothstep(0.0, 0.06, u) * pow(1.0 - u, 1.55);
+        float hudMask = (uCleanMode > 0.5)
+          ? 1.0
+          : ((rel.y < 0.0) ? (1.0 - smoothstep(0.68, 0.94, -rel.y)) : (1.0 - smoothstep(0.82, 1.12, rel.y)));
+        float edgeMaskX = isLandscape
+          ? smoothstep(2.35, 1.85, abs(rel.x))
+          : ((uCleanMode > 0.5) ? 1.0 : smoothstep(0.98, 0.74, abs(rel.x)));
+        vec3 sTint = vec3(uShockwaves[i].z, uShockwaves[i].w, uShockB[i].x);
+        col += sTint * ringEnv * fadeOut * str * hudMask * edgeMaskX * 1.15;
+      }
+    }
+
+    fragColor = vec4(clamp(col, 0.0, 1.5), clamp(inkMask, 0.0, 1.0));
+  }`;
+
+  const ASCII_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  uniform sampler2D uScene;
+  uniform sampler2D uAtlas;
+  uniform vec2 uRes;
+  uniform vec2 uGrid;
+  uniform vec3 uDarkTint;
+  uniform float uCleanMode;
+  uniform float uTime;
+
+  const float PI = 3.14159265359;
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+  float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+  float energy(vec3 c) { return mix(luma(c), max(c.r, max(c.g, c.b)), 0.68); }
+
+  void main() {
+    vec2 cellSize = uRes / uGrid;
+    vec2 cell = floor(gl_FragCoord.xy / cellSize);
+    vec2 localUv = fract(gl_FragCoord.xy / cellSize);
+    localUv.y = 1.0 - localUv.y;
+
+    vec2 cellCenterUv = (cell + 0.5) / uGrid;
+
+    vec3 avgRgb = vec3(0.0);
+    float avgInk = 0.0;
+    float maxL = 0.0;
+    float minL = 10.0;
+    vec2 stepUv = (1.0 / uGrid) * 0.30;
+    for (int iy = -1; iy <= 1; iy++) {
+      for (int ix = -1; ix <= 1; ix++) {
+        vec4 s = texture(uScene, clamp(cellCenterUv + vec2(float(ix), float(iy)) * stepUv, 0.0, 1.0));
+        avgRgb += s.rgb;
+        avgInk += s.a;
+        float e = energy(s.rgb);
+        maxL = max(maxL, e);
+        minL = min(minL, e);
+      }
+    }
+    avgRgb /= 9.0;
+    avgInk /= 9.0;
+
+    vec4 centerS = texture(uScene, clamp(cellCenterUv, 0.0, 1.0));
+    float inkVoid = mix(avgInk, centerS.a, 0.72);
+
+    vec2 dx = vec2(1.0 / uGrid.x, 0.0);
+    vec2 dy = vec2(0.0, 1.0 / uGrid.y);
+    vec4 sR = texture(uScene, clamp(cellCenterUv + dx, 0.0, 1.0));
+    vec4 sL = texture(uScene, clamp(cellCenterUv - dx, 0.0, 1.0));
+    vec4 sU = texture(uScene, clamp(cellCenterUv + dy, 0.0, 1.0));
+    vec4 sD = texture(uScene, clamp(cellCenterUv - dy, 0.0, 1.0));
+    minL = min(minL, min(min(energy(sR.rgb), energy(sL.rgb)), min(energy(sU.rgb), energy(sD.rgb))));
+
+    float gx = (energy(sR.rgb) - energy(sL.rgb)) + (sL.a - sR.a) * 0.55;
+    float gy = (energy(sU.rgb) - energy(sD.rgb)) + (sD.a - sU.a) * 0.55;
+    float gradMag = length(vec2(gx, gy));
+
+    vec3 finalRgb = mix(avgRgb, centerS.rgb, 0.38);
+    float L = energy(finalRgb);
+    float glyphIdx = 0.0;
+
+    if (inkVoid > 0.44) {
+      float h = hash12(cell);
+      glyphIdx = (h < 0.45) ? 1.0 : ((h < 0.82) ? 2.0 : 4.0);
+      finalRgb = uDarkTint * (0.78 + 0.32 * h);
+    } else if (gradMag > 0.72 && maxL > 0.22 && minL < 0.05 && inkVoid < 0.25) {
+      float ang = atan(gx, -gy);
+      float normAng = mod(ang + PI * 1.125, PI) / PI;
+      float edgeBin = floor(normAng * 4.0);
+      glyphIdx = 15.0 + clamp(edgeBin, 0.0, 3.0);
+    } else if (L < 0.022) {
+      bool isLandscape = uRes.x > uRes.y;
+      vec2 cUv = isLandscape
+        ? (cellCenterUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 1.275
+        : (cellCenterUv - 0.5) * vec2(1.0, uRes.y / uRes.x);
+      vec2 eyeCenter = (uCleanMode > 0.5) ? vec2(0.0, 0.0) : vec2(0.0, isLandscape ? 0.12 : 0.08);
+      float auraDist = length(cUv - eyeCenter);
+      float dustMask = exp(-auraDist * 2.2);
+      float h = hash12(cell);
+      if (h > 0.86 && auraDist < 1.35) {
+        glyphIdx = (h > 0.94) ? 2.0 : 1.0;
+        finalRgb = uDarkTint * (0.36 * dustMask);
+      } else {
+        glyphIdx = 0.0;
+      }
+    } else {
+      float shaped = pow(clamp(L, 0.0, 1.0), 0.84);
+      glyphIdx = floor(shaped * 14.99);
+    }
+
+    float atlasU = (glyphIdx + clamp(localUv.x, 0.02, 0.98)) / 19.0;
+    float atlasV = clamp(localUv.y, 0.02, 0.98);
+    float glyphMask = texture(uAtlas, vec2(atlasU, atlasV)).r;
+
+    vec3 charCol = finalRgb * 1.32 * glyphMask;
+    fragColor = vec4(charCol, glyphMask);
+  }`;
+
+  const BLOOM_EXTRACT_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uAscii;
+  void main() {
+    vec3 c = texture(uAscii, vUv).rgb;
+    float b = max(c.r, max(c.g, c.b));
+    float w = smoothstep(0.20, 0.85, b);
+    fragColor = vec4(c * w, 1.0);
+  }`;
+
+  const BLUR_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uTex;
+  uniform vec2 uDir;
+  void main() {
+    float w[5] = float[5](0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
+    vec3 sum = texture(uTex, vUv).rgb * w[0];
+    for (int i = 1; i < 5; i++) {
+      vec2 off = uDir * float(i) * 2.1;
+      sum += texture(uTex, vUv + off).rgb * w[i];
+      sum += texture(uTex, vUv - off).rgb * w[i];
+    }
+    fragColor = vec4(sum, 1.0);
+  }`;
+
+  const COMP_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uAscii;
+  uniform sampler2D uBloom;
+  uniform vec2 uRes;
+  uniform vec2 uGrid;
+  uniform vec3 uAuraTint;
+  uniform float uBloomGain;
+  uniform float uGlitch;
+  uniform float uCleanMode;
+  uniform float uTime;
+
+  float hash21(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  float ign(vec2 p) {
+    return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+  }
+
+  void main() {
+    bool isLandscape = uRes.x > uRes.y;
+    vec2 cUv = isLandscape
+      ? (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 1.275
+      : (vUv - 0.5) * vec2(1.0, uRes.y / uRes.x);
+    vec2 eyeCenter = (uCleanMode > 0.5) ? vec2(0.0, 0.0) : vec2(0.0, isLandscape ? 0.12 : 0.08);
+    float eyeDist = length(cUv - eyeCenter);
+    vec3 bg = vec3(0.012, 0.016, 0.027) + uAuraTint * exp(-eyeDist * 2.8) * 0.08;
+
+    vec2 uvG = vUv;
+    float sliceActive = 0.0;
+    vec3 ascii;
+    vec3 bloom;
+
+    if (uGlitch > 0.005) {
+      float tStep = floor(uTime * 45.0);
+      float bandCoarse = floor(vUv.y * 45.0);
+      float bandFine = floor(vUv.y * uGrid.y);
+      float actC = step(0.79, hash21(vec2(bandCoarse, tStep)));
+      float actF = step(0.83, hash21(vec2(bandFine, tStep + 19.3)));
+      sliceActive = max(actC, actF * 0.75);
+
+      float rawShift = (hash21(vec2(bandCoarse * 3.1 + bandFine * 0.7, tStep + 7.1)) - 0.5) * 0.085 * uGlitch * sliceActive;
+      float snapShift = floor(rawShift * uGrid.x + 0.5) / uGrid.x;
+      uvG.x = clamp(vUv.x + snapShift, 0.0, 1.0);
+
+      vec2 eyeDir = normalize(cUv - eyeCenter + vec2(1e-4));
+      float deltaX = (0.008 + 0.018 * sliceActive) * uGlitch;
+      vec2 radialScale = isLandscape ? vec2(uRes.y / uRes.x, 1.0) : vec2(1.0, uRes.x / uRes.y);
+      vec2 offR = vec2(deltaX, 0.0) + eyeDir * radialScale * (0.005 * eyeDist * uGlitch);
+      vec2 offB = vec2(-deltaX * 1.15, 0.0) - eyeDir * radialScale * (0.006 * eyeDist * uGlitch);
+
+      vec2 uvR = clamp(uvG + offR, 0.0, 1.0);
+      vec2 uvB = clamp(uvG + offB, 0.0, 1.0);
+
+      ascii = vec3(
+        texture(uAscii, uvR).r,
+        texture(uAscii, uvG).g,
+        texture(uAscii, uvB).b
+      ) * (1.0 + 0.25 * sliceActive * uGlitch);
+
+      bloom = vec3(
+        texture(uBloom, uvR).r,
+        texture(uBloom, uvG).g,
+        texture(uBloom, uvB).b
+      ) * (1.0 + 0.20 * sliceActive * uGlitch);
+    } else {
+      ascii = texture(uAscii, vUv).rgb;
+      bloom = texture(uBloom, vUv).rgb;
+    }
+
+    float scanWave = 0.5 + 0.5 * sin(gl_FragCoord.y * 1.745329);
+    vec3 fg = ascii + bloom * (0.52 * uBloomGain);
+    vec3 col = bg * (1.0 - 0.012 * scanWave) + fg * (1.0 - 0.045 * scanWave);
+
+    float vig = 1.0 - 0.36 * smoothstep(0.55, 1.25, length((vUv - 0.5) * vec2(1.1, 1.0)));
+    col *= vig;
+    col = col / (1.0 + col * 0.12);
+
+    float d1 = ign(gl_FragCoord.xy);
+    float d2 = ign(gl_FragCoord.xy + vec2(17.0, 31.0));
+    float tri = (d1 + d2 - 1.0);
+    vec3 chOff = vec3(
+      tri,
+      ign(gl_FragCoord.xy + vec2(43.0, 11.0)) + ign(gl_FragCoord.xy + vec2(7.0, 59.0)) - 1.0,
+      ign(gl_FragCoord.xy + vec2(29.0, 73.0)) + ign(gl_FragCoord.xy + vec2(61.0, 19.0)) - 1.0
+    );
+    col += chOff * (1.45 / 255.0);
+
+    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+  }`;
+
+  const quadBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  let atlasTex = null;
+  const progScene = link(QUAD_VS, SCENE_FS);
+  const progAscii = link(QUAD_VS, ASCII_FS);
+  const progExtract = link(QUAD_VS, BLOOM_EXTRACT_FS);
+  const progBlur = link(QUAD_VS, BLUR_FS);
+  const progComp = link(QUAD_VS, COMP_FS);
+
+  const uScene = getUniforms(progScene, [
+    'uRes', 'uTime', 'uGaze', 'uBlink', 'uSquint', 'uCleanMode', 'uEyeMode', 'uTomoeCount',
+    'uRot', 'uWake', 'uMangekyo', 'uTearProg', 'uCrossExt', 'uByakuganSpread',
+    'uByakuganPulse', 'uBloomPulse', 'uShockwaves[0]', 'uShockwaves[1]', 'uShockB[0]', 'uShockB[1]'
+  ]);
+  const uAscii = getUniforms(progAscii, ['uScene', 'uAtlas', 'uRes', 'uGrid', 'uDarkTint', 'uCleanMode', 'uTime']);
+  const uExtract = getUniforms(progExtract, ['uAscii']);
+  const uBlur = getUniforms(progBlur, ['uTex', 'uDir']);
+  const uComp = getUniforms(progComp, ['uAscii', 'uBloom', 'uRes', 'uGrid', 'uAuraTint', 'uBloomGain', 'uGlitch', 'uCleanMode', 'uTime']);
+
+  let fboScene = null, fboAscii = null, fboBloomA = null, fboBloomB = null;
+
+  function resizeViewport() {
+    if (IS_HEADLESS) {
+      W = 1080; H = 1920; GRID_COLS = 135; GRID_ROWS = 135;
+    } else {
+      const vw = Math.max(240, document.documentElement.clientWidth || window.innerWidth);
+      const vh = Math.max(240, document.documentElement.clientHeight || window.innerHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      let rw = Math.round(vw * dpr);
+      let rh = Math.round(vh * dpr);
+      const maxDim = Math.max(rw, rh);
+      if (maxDim > 2160) {
+        const k = 2160 / maxDim;
+        rw = Math.round(rw * k);
+        rh = Math.round(rh * k);
+      }
+      W = rw; H = rh;
+      const cellW = (W > H)
+        ? Math.max(7.0, Math.min(10.0, H / 135))
+        : Math.max(4.5, Math.min(10.0, W / 120));
+      const cellH = cellW * (16 / 9);
+      GRID_COLS = Math.max(48, Math.round(W / cellW));
+      GRID_ROWS = Math.max(48, Math.round(H / cellH));
+    }
+
+    canvas.width = W;
+    canvas.height = H;
+    destroyFBO(fboScene); destroyFBO(fboAscii); destroyFBO(fboBloomA); destroyFBO(fboBloomB);
+    fboScene = makeFBO(W, H);
+    fboAscii = makeFBO(W, H);
+    fboBloomA = makeFBO(Math.max(64, W >> 1), Math.max(64, H >> 1));
+    fboBloomB = makeFBO(Math.max(64, W >> 1), Math.max(64, H >> 1));
+  }
+
+  resizeViewport();
+  let resizeTimer = null;
+  if (!IS_HEADLESS) {
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resizeViewport, 120);
+    });
+  }
+
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  const clamp01 = x => (x < 0 ? 0 : (x > 1 ? 1 : x));
+  const easeInOutCubic = x => {
+    const t = clamp01(x);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+  const easeOutCubic = x => 1 - Math.pow(1 - clamp01(x), 3);
+  const easeInQuad = x => { const t = clamp01(x); return t * t; };
+  const mix = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+  const DEG = Math.PI / 180;
+  const TAU = Math.PI * 2;
+  const INT_N = 19200;
+  const INT_DT = LOOP_DUR / INT_N;
+  const THETA_TABLE = new Float64Array(INT_N + 1);
+
+  function omegaDegPerSec(t) {
+    let w = 135.0;
+    if (t >= 3.85 && t < 4.85) {
+      const u = t - 3.85;
+      w = (u < 0.45) ? mix(130.0, 540.0, easeInOutCubic(u / 0.45)) : mix(540.0, 165.0, easeInOutCubic((u - 0.45) / 0.55));
+    } else if (t >= 4.85 && t < 6.15) {
+      w = mix(165.0, 140.0, easeInOutCubic((t - 4.85) / 1.30));
+    } else if (t >= 6.15 && t < 7.15) {
+      const u = t - 6.15;
+      w = (u < 0.45) ? mix(140.0, 540.0, easeInOutCubic(u / 0.45)) : mix(540.0, 175.0, easeInOutCubic((u - 0.45) / 0.55));
+    } else if (t >= 7.15 && t < 8.55) {
+      w = mix(175.0, 150.0, easeInOutCubic((t - 7.15) / 1.40));
+    } else if (t >= 8.55 && t < 9.55) {
+      const u = t - 8.55;
+      w = (u < 0.38) ? mix(150.0, 560.0, easeInOutCubic(u / 0.38)) : mix(560.0, 160.0, easeInOutCubic((u - 0.38) / 0.62));
+    } else if (t >= 9.55 && t < 16.45) {
+      w = 140.0;
+    } else if (t >= 16.45 && t < 18.95) {
+      w = 110.0;
+    } else if (t >= 21.55 && t < 24.05) {
+      w = 95.0;
+    } else if (t >= 31.15) {
+      w = mix(175.0, 135.0, easeInOutCubic((t - 31.15) / 0.85));
+    }
+    return w;
+  }
+
+  (() => {
+    let acc = 0.0;
+    THETA_TABLE[0] = 0.0;
+    for (let i = 1; i <= INT_N; i++) {
+      const t0 = (i - 1) * INT_DT;
+      const t1 = i * INT_DT;
+      acc += 0.5 * (omegaDegPerSec(t0) + omegaDegPerSec(t1)) * DEG * INT_DT;
+      THETA_TABLE[i] = acc;
+    }
+    const turns = 4 * Math.round(acc / (4 * TAU));
+    const scale = (turns * TAU) / acc;
+    for (let i = 0; i <= INT_N; i++) THETA_TABLE[i] *= scale;
+  })();
+
+  function getTheta(t) {
+    const f = (t / LOOP_DUR) * INT_N;
+    const i0 = Math.min(INT_N - 1, Math.max(0, Math.floor(f)));
+    return mix(THETA_TABLE[i0], THETA_TABLE[i0 + 1], f - i0);
+  }
+
+  function blinkEnv(t, center) {
+    if (t < center - 0.095 || t > center + 0.155) return 0.0;
+    if (t < center - 0.015) return easeInQuad((t - (center - 0.095)) / 0.080);
+    if (t <= center + 0.015) return 1.0;
+    return 1.0 - easeOutCubic((t - (center + 0.015)) / 0.140);
+  }
+
+  function saccadePulse(t, tStart, tHoldEnd, tReturnEnd, targetVal) {
+    if (t <= tStart || t >= tReturnEnd) return 0.0;
+    if (t < tStart + 0.24) return targetVal * (1.0 - Math.pow(1.0 - (t - tStart) / 0.24, 3.5));
+    if (t <= tHoldEnd) return targetVal;
+    return targetVal * (1.0 - easeInOutCubic((t - tHoldEnd) / (tReturnEnd - tHoldEnd)));
+  }
+
+  const BLINK_CENTERS = [1.55, 11.25, 13.75, 16.45, 18.95, 21.55, 24.05, 26.55, 29.25, 31.15];
+
+  const HUD_SEGMENTS = [
+    { t0: 0.00, t1: 1.55, dot: 13, idx: '14', pill: 'Rinne Sharingan', kanji: '輪廻写輪眼', clan: 'ŌTSUTSUKI · KAGUYA', titleCase: 'Rinne Sharingan', sub: 'Kaguya · Infinite Tsukuyomi', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.14)' },
+    { t0: 1.55, t1: 3.85, dot: 0,  idx: '01', pill: '1-Tomoe',         kanji: '写輪眼・一巴', clan: 'UCHIHA CLAN',        titleCase: '1-Tomoe Sharingan', sub: 'Uchiha · Initial Awakening', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
+    { t0: 3.85, t1: 6.15, dot: 1,  idx: '02', pill: '2-Tomoe',         kanji: '写輪眼・二巴', clan: 'UCHIHA CLAN',        titleCase: '2-Tomoe Sharingan', sub: 'Uchiha · Dual Wheel', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
+    { t0: 6.15, t1: 8.55, dot: 2,  idx: '03', pill: '3-Tomoe',         kanji: '写輪眼・三巴', clan: 'UCHIHA CLAN',        titleCase: '3-Tomoe Sharingan', sub: 'Uchiha · Mature Copy Wheel', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
+    { t0: 8.55, t1: 11.25, dot: 3, idx: '04', pill: 'Itachi',          kanji: '万華鏡写輪眼', clan: 'UCHIHA CLAN',        titleCase: 'Mangekyō · Itachi', sub: 'Tsukuyomi & Amaterasu', accent: '#ff1e38', glow: 'rgba(255,30,56,0.9)', wash: 'rgba(255,30,56,0.14)' },
+    { t0: 11.25, t1: 13.75, dot: 4, idx: '05', pill: 'Kamui',          kanji: '神威・万華鏡', clan: 'UCHIHA · HATAKE',   titleCase: 'Mangekyō · Obito & Kakashi', sub: 'Kamui Space-Time Pinwheel', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
+    { t0: 13.75, t1: 16.45, dot: 5, idx: '06', pill: 'Sasuke',         kanji: '永遠の万華鏡', clan: 'UCHIHA CLAN',       titleCase: 'Eternal Mangekyō · Sasuke', sub: '6-Point Atomic Star', accent: '#ff243c', glow: 'rgba(255,36,60,0.9)', wash: 'rgba(255,36,60,0.14)' },
+    { t0: 16.45, t1: 18.95, dot: 6, idx: '07', pill: 'Madara',         kanji: '直巴・万華鏡', clan: 'UCHIHA CLAN',       titleCase: 'Eternal Mangekyō · Madara', sub: 'Straight Choku-Tomoe', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.13)' },
+    { t0: 18.95, t1: 21.55, dot: 7, idx: '08', pill: 'Byakugan',       kanji: '白眼',         clan: 'HYŪGA CLAN',        titleCase: 'Byakugan', sub: 'Hyūga · 360° All-Seeing Eye', accent: '#d8ccf2', glow: 'rgba(216,204,242,0.85)', wash: 'rgba(216,204,242,0.12)' },
+    { t0: 21.55, t1: 24.05, dot: 8, idx: '09', pill: 'Tenseigan',      kanji: '転生眼',       clan: 'ŌTSUTSUKI CLAN',    titleCase: 'Tenseigan', sub: 'Ōtsutsuki · Reincarnation Eye', accent: '#38bdf8', glow: 'rgba(56,189,248,0.9)', wash: 'rgba(56,189,248,0.14)' },
+    { t0: 24.05, t1: 26.55, dot: 9, idx: '10', pill: 'Toad Sage',      kanji: '仙人モード',   clan: 'MOUNT MYŌBOKU',     titleCase: 'Toad Sage Mode', sub: 'Naruto · Mount Myōboku', accent: '#f59e0b', glow: 'rgba(245,158,11,0.9)', wash: 'rgba(245,158,11,0.14)' },
+    { t0: 26.55, t1: 27.40, dot: 10, idx: '11', pill: 'Kurama',        kanji: '九喇嘛モード', clan: 'UZUMAKI · KURAMA',  titleCase: 'Kurama Mode', sub: 'Naruto · Nine-Tails Beast Slit', accent: '#f97316', glow: 'rgba(249,115,22,0.9)', wash: 'rgba(249,115,22,0.14)' },
+    { t0: 27.40, t1: 29.25, dot: 11, idx: '12', pill: 'Six Paths',     kanji: '六道仙人モード', clan: 'SIX PATHS · KURAMA', titleCase: 'Six Paths Sage + Kurama', sub: 'Naruto · Nine-Tails Cross Eye', accent: '#fbbf24', glow: 'rgba(251,191,36,0.9)', wash: 'rgba(251,191,36,0.14)' },
+    { t0: 29.25, t1: 31.15, dot: 12, idx: '13', pill: 'Rinnegan',      kanji: '輪廻眼',       clan: 'SIX PATHS',         titleCase: 'Rinnegan', sub: 'Six Paths · Saṃsāra Eye', accent: '#c084fc', glow: 'rgba(192,132,252,0.9)', wash: 'rgba(192,132,252,0.14)' },
+    { t0: 31.15, t1: 32.01, dot: 13, idx: '14', pill: 'Rinne Sharingan', kanji: '輪廻写輪眼', clan: 'ŌTSUTSUKI · KAGUYA', titleCase: 'Rinne Sharingan', sub: 'Kaguya · Infinite Tsukuyomi', accent: '#ff243c', glow: 'rgba(255,36,60,0.85)', wash: 'rgba(255,36,60,0.14)' }
+  ];
+
+  const EYES_14 = [];
+  for (let d = 0; d < 14; d++) {
+    EYES_14.push(HUD_SEGMENTS.find((s, idx) => idx > 0 && s.dot === d));
+  }
+
+  function themeForEyeMode(eyeMode) {
+    let darkTint = [0.11, 0.015, 0.025];
+    let auraTint = [1.0, 0.08, 0.14];
+    if (eyeMode === 4) { darkTint = [0.10, 0.09, 0.14]; auraTint = [0.75, 0.70, 0.92]; }
+    else if (eyeMode === 5) { darkTint = [0.02, 0.09, 0.14]; auraTint = [0.20, 0.76, 1.0]; }
+    else if (eyeMode === 6 || eyeMode === 7) { darkTint = [0.13, 0.07, 0.01]; auraTint = [1.0, 0.60, 0.06]; }
+    else if (eyeMode === 8) { darkTint = [0.08, 0.05, 0.14]; auraTint = [0.68, 0.45, 0.96]; }
+    return { darkTint, auraTint };
+  }
+
+  function glitchBurst(t, tPeak, decay, amp) {
+    const t0 = tPeak - 0.05;
+    const t1 = tPeak + decay;
+    if (t <= t0 || t >= t1) return 0.0;
+    const env = (t < tPeak)
+      ? easeOutCubic((t - t0) / 0.05)
+      : Math.pow(1.0 - (t - tPeak) / decay, 1.6);
+    const step60 = Math.floor(t * 60.0);
+    const h = Math.abs(Math.sin((step60 + 1.0) * 127.1 + tPeak * 311.7) * 43758.5453) % 1;
+    return amp * env * (0.65 + 0.35 * h);
+  }
+
+  function computeState(rawT) {
+    const t = ((rawT % LOOP_DUR) + LOOP_DUR) % LOOP_DUR;
+
+    let blink = 0.0;
+    for (const bc of BLINK_CENTERS) blink = Math.max(blink, blinkEnv(t, bc));
+
+    let yaw = 0.0, pitch = 0.0;
+    yaw += saccadePulse(t, 1.95, 3.05, 3.45, -0.36);
+    pitch += saccadePulse(t, 1.95, 3.05, 3.45, 0.04);
+    yaw += saccadePulse(t, 6.65, 7.05, 7.35, 0.26);
+    pitch += saccadePulse(t, 6.65, 7.05, 7.35, 0.03);
+    yaw += saccadePulse(t, 19.35, 20.45, 20.95, -0.26);
+    pitch += saccadePulse(t, 24.45, 25.55, 26.00, 0.08);
+    pitch += 0.006 * Math.sin((t / LOOP_DUR) * TAU * 8.0);
+
+    const squint = smoothstep(7.35, 7.55, t) * (1.0 - smoothstep(7.95, 8.20, t));
+
+    let eyeMode = 9, tomoeCount = 3.0, mangekyo = 0.0, wake = 0.0;
+    let tearProg = 0.0, crossExt = 0.0, byakuganSpread = 0.0, byakuganPulse = 0.0;
+
+    if (t < 1.55) {
+      eyeMode = 9;
+    } else if (t < 11.25) {
+      eyeMode = 0;
+      if (t < 3.85) {
+        tomoeCount = 1.0;
+      } else if (t < 6.15) {
+        const u = t - 3.85;
+        tomoeCount = 1.0 + easeInOutCubic((u - 0.25) / 0.55);
+        wake = Math.sin(Math.PI * clamp01((u - 0.08) / 0.72));
+      } else if (t < 8.55) {
+        const u = t - 6.15;
+        tomoeCount = 2.0 + easeInOutCubic((u - 0.25) / 0.55);
+        wake = Math.sin(Math.PI * clamp01((u - 0.08) / 0.72));
+      } else {
+        tomoeCount = 3.0;
+        mangekyo = easeInOutCubic((t - 8.55) / 0.70);
+        if (t >= 9.35) tearProg = clamp01((t - 9.35) / 1.85);
+      }
+    } else if (t < 13.75) {
+      eyeMode = 1;
+    } else if (t < 16.45) {
+      eyeMode = 2;
+    } else if (t < 18.95) {
+      eyeMode = 3;
+    } else if (t < 21.55) {
+      eyeMode = 4;
+      if (t >= 19.22) byakuganSpread = easeOutCubic((t - 19.22) / 0.68);
+      if (t >= 19.90) byakuganPulse = smoothstep(19.90, 20.15, t);
+    } else if (t < 24.05) {
+      eyeMode = 5;
+    } else if (t < 26.55) {
+      eyeMode = 6;
+    } else if (t < 29.25) {
+      eyeMode = 7;
+      if (t >= 27.40) crossExt = easeOutCubic((t - 27.40) / 0.42);
+    } else if (t < 31.15) {
+      eyeMode = 8;
+    } else {
+      eyeMode = 9;
+    }
+
+    const rot = getTheta(t);
+
+    const shockTriggers = [
+      { t0: 1.56, tint: [1.0, 0.14, 0.22] }, { t0: 3.85, tint: [1.0, 0.14, 0.22] },
+      { t0: 6.15, tint: [1.0, 0.14, 0.22] }, { t0: 8.65, tint: [1.0, 0.12, 0.20] },
+      { t0: 11.26, tint: [1.0, 0.14, 0.22] }, { t0: 13.76, tint: [1.0, 0.14, 0.22] },
+      { t0: 16.46, tint: [1.0, 0.14, 0.22] }, { t0: 19.26, tint: [0.86, 0.78, 1.0] },
+      { t0: 21.56, tint: [0.22, 0.78, 1.0] }, { t0: 24.06, tint: [0.98, 0.65, 0.08] },
+      { t0: 27.40, tint: [1.0, 0.78, 0.18] }, { t0: 29.26, tint: [0.74, 0.52, 0.98] },
+      { t0: 31.16, tint: [1.0, 0.14, 0.22] }
+    ];
+    const activeShocks = [];
+    for (const s of shockTriggers) {
+      const age = t - s.t0;
+      if (age >= 0.0 && age < 0.75) activeShocks.push({ age, str: 1.0, tint: s.tint });
+    }
+    while (activeShocks.length < 2) activeShocks.push({ age: -1.0, str: 0.0, tint: [1, 0.14, 0.22] });
+
+    const { darkTint, auraTint } = themeForEyeMode(eyeMode);
+    const bloomPulse = 0.22 + 0.12 * Math.sin((t / LOOP_DUR) * TAU * 8.0) + (mangekyo * 0.25);
+
+    let segIdx = 0;
+    for (let i = 0; i < HUD_SEGMENTS.length; i++) {
+      if (t >= HUD_SEGMENTS[i].t0 && t < HUD_SEGMENTS[i].t1) { segIdx = i; break; }
+    }
+    const seg = HUD_SEGMENTS[segIdx];
+    const prevSeg = HUD_SEGMENTS[(segIdx - 1 + HUD_SEGMENTS.length) % HUD_SEGMENTS.length];
+    const nextSeg = HUD_SEGMENTS[(segIdx + 1) % HUD_SEGMENTS.length];
+
+    let dispPrev = prevSeg, dispCurr = seg;
+    let prevOp = 0.0, currOp = 1.0, prevY = 0.0, currY = 0.0;
+    const dtStart = t - seg.t0;
+    const dtEnd = seg.t1 - t;
+    if (segIdx > 0 && dtStart < 0.11) {
+      const e = easeInOutCubic((dtStart + 0.11) / 0.22);
+      dispPrev = prevSeg; dispCurr = seg;
+      prevOp = Math.pow(clamp01(1.0 - e * 1.75), 1.4);
+      currOp = Math.pow(clamp01((e - 0.20) / 0.80), 1.4);
+      prevY = -48.0 * e; currY = 48.0 * (1.0 - e);
+    } else if (segIdx < HUD_SEGMENTS.length - 1 && dtEnd < 0.11) {
+      const e = easeInOutCubic((0.11 - dtEnd) / 0.22);
+      dispPrev = seg; dispCurr = nextSeg;
+      prevOp = Math.pow(clamp01(1.0 - e * 1.75), 1.4);
+      currOp = Math.pow(clamp01((e - 0.20) / 0.80), 1.4);
+      prevY = -48.0 * e; currY = 48.0 * (1.0 - e);
+    }
+
+    const glitch = Math.max(
+      glitchBurst(t, 1.56, 0.14, 0.55), glitchBurst(t, 4.12, 0.20, 0.72),
+      glitchBurst(t, 6.42, 0.20, 0.72), glitchBurst(t, 8.62, 0.28, 1.00),
+      glitchBurst(t, 11.27, 0.16, 0.78), glitchBurst(t, 13.77, 0.16, 0.78),
+      glitchBurst(t, 16.47, 0.16, 0.78), glitchBurst(t, 19.26, 0.18, 0.68),
+      glitchBurst(t, 21.57, 0.15, 0.62), glitchBurst(t, 24.07, 0.15, 0.62),
+      glitchBurst(t, 26.57, 0.15, 0.62), glitchBurst(t, 27.42, 0.22, 0.88),
+      glitchBurst(t, 29.27, 0.16, 0.72), glitchBurst(t, 31.17, 0.30, 0.95)
+    );
+
+    return {
+      t, blink, yaw, pitch, squint, eyeMode, tomoeCount, rot, wake, mangekyo, tearProg, crossExt,
+      byakuganSpread, byakuganPulse, glitch,
+      bloomPulse, activeShocks, darkTint, auraTint, seg, dispPrev, dispCurr, prevOp, currOp, prevY, currY
+    };
+  }
+
+  // Dedicated state builder for Lock-Single-Eye mode with full signature ability animations
+  function computeHoldState(dotIdx, elapsed, rotAngle, liveTime) {
+    const seg = EYES_14[dotIdx];
+    let eyeMode = 9, tomoeCount = 3.0, mangekyo = 0.0, wake = 0.0;
+    let tearProg = 0.0, crossExt = 0.0, byakuganSpread = 0.0, byakuganPulse = 0.0;
+
+    if (dotIdx === 0) {
+      eyeMode = 0; tomoeCount = 1.0;
+    } else if (dotIdx === 1) {
+      eyeMode = 0;
+      tomoeCount = 1.0 + easeInOutCubic(clamp01((elapsed - 0.12) / 0.52));
+      wake = Math.sin(Math.PI * clamp01(elapsed / 0.72));
+    } else if (dotIdx === 2) {
+      eyeMode = 0;
+      tomoeCount = 2.0 + easeInOutCubic(clamp01((elapsed - 0.12) / 0.52));
+      wake = Math.sin(Math.PI * clamp01(elapsed / 0.72));
+    } else if (dotIdx === 3) {
+      eyeMode = 0; tomoeCount = 3.0;
+      mangekyo = easeInOutCubic(clamp01(elapsed / 0.65));
+      tearProg = clamp01((elapsed - 0.60) / 1.75);
+    } else if (dotIdx === 4) {
+      eyeMode = 1;
+    } else if (dotIdx === 5) {
+      eyeMode = 2;
+    } else if (dotIdx === 6) {
+      eyeMode = 3;
+    } else if (dotIdx === 7) {
+      eyeMode = 4;
+      byakuganSpread = easeOutCubic(clamp01((elapsed - 0.14) / 0.68));
+      byakuganPulse = smoothstep(0.82, 1.08, elapsed);
+    } else if (dotIdx === 8) {
+      eyeMode = 5;
+    } else if (dotIdx === 9) {
+      eyeMode = 6;
+    } else if (dotIdx === 10) {
+      eyeMode = 7; crossExt = 0.0;
+    } else if (dotIdx === 11) {
+      eyeMode = 7;
+      crossExt = easeOutCubic(clamp01((elapsed - 0.12) / 0.42));
+    } else if (dotIdx === 12) {
+      eyeMode = 8;
+    } else {
+      eyeMode = 9;
+    }
+
+    const { darkTint, auraTint } = themeForEyeMode(eyeMode);
+    const bloomPulse = 0.22 + 0.12 * Math.sin(liveTime * 1.57) + (mangekyo * 0.25);
+
+    return {
+      t: liveTime, blink: 0.0, yaw: 0.0, pitch: 0.006 * Math.sin(liveTime * 1.57), squint: 0.0,
+      eyeMode, tomoeCount, rot: rotAngle, wake, mangekyo, tearProg, crossExt,
+      byakuganSpread, byakuganPulse, glitch: 0.0, bloomPulse,
+      activeShocks: [
+        { age: -1.0, str: 0.0, tint: auraTint },
+        { age: -1.0, str: 0.0, tint: auraTint }
+      ],
+      darkTint, auraTint, seg, dispPrev: seg, dispCurr: seg, prevOp: 0.0, currOp: 1.0, prevY: 0.0, currY: 0.0
+    };
+  }
+
+  // --- 8. HUD DOM, 14-Eye Pill Strip & Action Wiring ---
+  const edTopIdxEl = document.getElementById('edTopIdx');
+  const edWrapPrevEl = document.getElementById('edWrapPrev');
+  const edEyePrevEl = document.getElementById('edEyePrev');
+  const edTitlePrevEl = document.getElementById('edTitlePrev');
+  const edSubPrevEl = document.getElementById('edSubPrev');
+  const edKanjiPrevEl = document.getElementById('edKanjiPrev');
+  const edWrapCurrEl = document.getElementById('edWrapCurr');
+  const edEyeCurrEl = document.getElementById('edEyeCurr');
+  const edTitleCurrEl = document.getElementById('edTitleCurr');
+  const edSubCurrEl = document.getElementById('edSubCurr');
+  const edKanjiCurrEl = document.getElementById('edKanjiCurr');
+  const edTicksEl = document.getElementById('edTicks');
+  const edPillsEl = document.getElementById('edPills');
+
+  const pillCycleEl = document.getElementById('pillCycle');
+  const btnReplayEl = document.getElementById('btnReplay');
+  const btnBlinkEl = document.getElementById('btnBlink');
+  const btnGlitchEl = document.getElementById('btnGlitch');
+  const btnSoundEl = document.getElementById('btnSound');
+  const btnCleanEl = document.getElementById('btnClean');
+  const btnShowUiEl = document.getElementById('btnShowUi');
+
+  const tickEls = [];
+  const pillEls = [];
+  for (let i = 0; i < 14; i++) {
+    const seg = EYES_14[i];
+    const tickBtn = document.createElement('button');
+    tickBtn.type = 'button';
+    tickBtn.className = 'ed-tick';
+    tickBtn.title = `${seg.idx} · ${seg.titleCase}`;
+    tickBtn.setAttribute('aria-label', `${seg.idx} ${seg.titleCase}`);
+    const bar = document.createElement('span');
+    bar.className = 'ed-tick-bar';
+    tickBtn.appendChild(bar);
+    tickBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      jumpToEye(i, true);
+    });
+    edTicksEl.appendChild(tickBtn);
+    tickEls.push(tickBtn);
+
+    const pillBtn = document.createElement('button');
+    pillBtn.type = 'button';
+    pillBtn.className = 'ed-pill';
+    pillBtn.textContent = seg.pill;
+    pillBtn.title = `Lock ${seg.titleCase}`;
+    pillBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      jumpToEye(i, true);
+    });
+    edPillsEl.appendChild(pillBtn);
+    pillEls.push(pillBtn);
+  }
+
+  let lastThemeKey = '';
+  let lastTextKey = '';
+  let activeTickDot = -1;
+
+  function syncModePills() {
+    pillCycleEl.classList.toggle('is-active', isAuto);
+    const activeDot = isAuto ? -1 : holdDot;
+    for (let i = 0; i < 14; i++) {
+      pillEls[i].classList.toggle('is-active', i === activeDot);
+    }
+    btnCleanEl.classList.toggle('is-on', cleanMode);
+    btnSoundEl.textContent = soundOn ? '[SOUND: ON]' : '[SOUND: OFF]';
+    btnSoundEl.classList.toggle('is-on', soundOn);
+  }
+
+  function updateHUD(st) {
+    if (cleanMode && !IS_HEADLESS) return;
+    const seg = st.seg;
+    const tKeyTheme = seg.dot + '|' + seg.accent + '|' + seg.idx;
+    if (tKeyTheme !== lastThemeKey) {
+      lastThemeKey = tKeyTheme;
+      document.body.style.setProperty('--accent', seg.accent);
+      document.body.style.setProperty('--accent-glow', seg.glow);
+      document.body.style.setProperty('--accent-wash', seg.wash);
+    }
+    if (activeTickDot !== seg.dot) {
+      if (activeTickDot >= 0 && tickEls[activeTickDot]) tickEls[activeTickDot].classList.remove('active-seg');
+      if (tickEls[seg.dot]) tickEls[seg.dot].classList.add('active-seg');
+      activeTickDot = seg.dot;
+    }
+
+    const tKey = st.dispPrev.titleCase + '|' + st.dispCurr.titleCase + '|' + seg.idx;
+    if (tKey !== lastTextKey) {
+      lastTextKey = tKey;
+      edTopIdxEl.textContent = `${seg.idx} — 14`;
+      edEyePrevEl.textContent = `${st.dispPrev.idx} / 14  ·  ${st.dispPrev.clan}`;
+      edTitlePrevEl.textContent = st.dispPrev.titleCase;
+      edSubPrevEl.textContent = st.dispPrev.sub;
+      edKanjiPrevEl.textContent = st.dispPrev.kanji;
+      edKanjiPrevEl.style.fontSize = IS_HEADLESS ? (st.dispPrev.kanji.length >= 5 ? '36px' : '40px') : '';
+      edEyeCurrEl.textContent = `${st.dispCurr.idx} / 14  ·  ${st.dispCurr.clan}`;
+      edTitleCurrEl.textContent = st.dispCurr.titleCase;
+      edSubCurrEl.textContent = st.dispCurr.sub;
+      edKanjiCurrEl.textContent = st.dispCurr.kanji;
+      edKanjiCurrEl.style.fontSize = IS_HEADLESS ? (st.dispCurr.kanji.length >= 5 ? '36px' : '40px') : '';
+    }
+    edWrapPrevEl.style.opacity = st.prevOp.toFixed(4);
+    edWrapPrevEl.style.transform = `translateY(${st.prevY.toFixed(2)}px)`;
+    edWrapCurrEl.style.opacity = st.currOp.toFixed(4);
+    edWrapCurrEl.style.transform = `translateY(${st.currY.toFixed(2)}px)`;
+
+    if (st.glitch > 0.15) {
+      const dx = (st.glitch * 2.2).toFixed(2);
+      const splitShadow = `${dx}px 0 rgba(255,30,60,0.85), ${-dx}px 0 rgba(0,230,255,0.85)`;
+      edWrapPrevEl.style.textShadow = splitShadow;
+      edWrapCurrEl.style.textShadow = splitShadow;
+    } else {
+      edWrapPrevEl.style.textShadow = '';
+      edWrapCurrEl.style.textShadow = '';
+    }
+  }
+
+  function drawQuad() {
+    gl.bindVertexArray(vao);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  function renderState(st, flush) {
+    updateHUD(st);
+    const cleanVal = (cleanMode && !IS_HEADLESS) ? 1.0 : 0.0;
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene.fbo);
+    gl.viewport(0, 0, W, H);
+    gl.useProgram(progScene);
+    gl.uniform2f(uScene.uRes, W, H);
+    gl.uniform1f(uScene.uTime, st.t);
+    gl.uniform2f(uScene.uGaze, st.yaw, st.pitch);
+    gl.uniform1f(uScene.uBlink, st.blink);
+    gl.uniform1f(uScene.uSquint, st.squint);
+    gl.uniform1f(uScene.uCleanMode, cleanVal);
+    gl.uniform1i(uScene.uEyeMode, st.eyeMode);
+    gl.uniform1f(uScene.uTomoeCount, st.tomoeCount);
+    gl.uniform1f(uScene.uRot, st.rot);
+    gl.uniform1f(uScene.uWake, st.wake);
+    gl.uniform1f(uScene.uMangekyo, st.mangekyo);
+    gl.uniform1f(uScene.uTearProg, st.tearProg);
+    gl.uniform1f(uScene.uCrossExt, st.crossExt);
+    gl.uniform1f(uScene.uByakuganSpread, st.byakuganSpread);
+    gl.uniform1f(uScene.uByakuganPulse, st.byakuganPulse);
+    gl.uniform1f(uScene.uBloomPulse, st.bloomPulse);
+    const s0 = st.activeShocks[0], s1 = st.activeShocks[1];
+    gl.uniform4f(uScene['uShockwaves[0]'], s0.age, s0.str, s0.tint[0], s0.tint[1]);
+    gl.uniform4f(uScene['uShockwaves[1]'], s1.age, s1.str, s1.tint[0], s1.tint[1]);
+    gl.uniform2f(uScene['uShockB[0]'], s0.tint[2], 0);
+    gl.uniform2f(uScene['uShockB[1]'], s1.tint[2], 0);
+    drawQuad();
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboAscii.fbo);
+    gl.viewport(0, 0, W, H);
+    gl.useProgram(progAscii);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, fboScene.tex);
+    gl.uniform1i(uAscii.uScene, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+    gl.uniform1i(uAscii.uAtlas, 1);
+    gl.uniform2f(uAscii.uRes, W, H);
+    gl.uniform2f(uAscii.uGrid, GRID_COLS, GRID_ROWS);
+    gl.uniform3f(uAscii.uDarkTint, st.darkTint[0], st.darkTint[1], st.darkTint[2]);
+    gl.uniform1f(uAscii.uCleanMode, cleanVal);
+    gl.uniform1f(uAscii.uTime, st.t);
+    drawQuad();
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomA.fbo);
+    gl.viewport(0, 0, fboBloomA.w, fboBloomA.h);
+    gl.useProgram(progExtract);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, fboAscii.tex);
+    gl.uniform1i(uExtract.uAscii, 0);
+    drawQuad();
+
+    gl.useProgram(progBlur);
+    for (let it = 0; it < 2; it++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomB.fbo);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, fboBloomA.tex);
+      gl.uniform1i(uBlur.uTex, 0);
+      gl.uniform2f(uBlur.uDir, 1.0 / fboBloomA.w, 0.0);
+      drawQuad();
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomA.fbo);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, fboBloomB.tex);
+      gl.uniform1i(uBlur.uTex, 0);
+      gl.uniform2f(uBlur.uDir, 0.0, 1.0 / fboBloomA.h);
+      drawQuad();
+    }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, W, H);
+    gl.useProgram(progComp);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, fboAscii.tex);
+    gl.uniform1i(uComp.uAscii, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, fboBloomA.tex);
+    gl.uniform1i(uComp.uBloom, 1);
+    gl.uniform2f(uComp.uRes, W, H);
+    gl.uniform2f(uComp.uGrid, GRID_COLS, GRID_ROWS);
+    gl.uniform3f(uComp.uAuraTint, st.auraTint[0], st.auraTint[1], st.auraTint[2]);
+    gl.uniform1f(uComp.uBloomGain, 1.0 + st.bloomPulse * 0.45);
+    gl.uniform1f(uComp.uGlitch, st.glitch);
+    gl.uniform1f(uComp.uCleanMode, cleanVal);
+    gl.uniform1f(uComp.uTime, st.t);
+    drawQuad();
+    if (flush) gl.finish();
+  }
+
+  window.renderAt = function(rawT) {
+    renderState(computeState(rawT), true);
+  };
+
+  // --- 9. Procedural WebAudio Ocular SFX ---
+  let soundOn = false;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playOcularSfx(kind, dotIdx) {
+    if (!soundOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    if (kind === 'evolve') {
+      const len = Math.floor(ctx.sampleRate * 0.09);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(680, now);
+      bp.frequency.exponentialRampToValueAtTime(280, now + 0.09);
+      bp.Q.value = 1.6;
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.055, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      noise.connect(bp).connect(nGain).connect(ctx.destination);
+      noise.start(now);
+
+      const subOsc = ctx.createOscillator();
+      subOsc.type = 'sine';
+      subOsc.frequency.setValueAtTime(55, now + 0.05);
+      subOsc.frequency.exponentialRampToValueAtTime(37, now + 0.45);
+      const subGain = ctx.createGain();
+      subGain.gain.setValueAtTime(0.001, now + 0.05);
+      subGain.gain.linearRampToValueAtTime(0.18, now + 0.08);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+      subOsc.connect(subGain).connect(ctx.destination);
+      subOsc.start(now + 0.05);
+      subOsc.stop(now + 0.48);
+
+      const chimeFreq = (dotIdx === 8) ? 1046.5 : (dotIdx === 12 || dotIdx === 13) ? 659.25 : 880.0;
+      const oscA = ctx.createOscillator();
+      const oscB = ctx.createOscillator();
+      oscA.type = 'sine';
+      oscB.type = 'triangle';
+      oscA.frequency.setValueAtTime(chimeFreq, now + 0.06);
+      oscB.frequency.setValueAtTime(chimeFreq * 1.5, now + 0.06);
+      const cGain = ctx.createGain();
+      cGain.gain.setValueAtTime(0.001, now + 0.06);
+      cGain.gain.linearRampToValueAtTime(0.055, now + 0.085);
+      cGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.56);
+      oscA.connect(cGain);
+      oscB.connect(cGain);
+      cGain.connect(ctx.destination);
+      oscA.start(now + 0.06);
+      oscB.start(now + 0.06);
+      oscA.stop(now + 0.58);
+      oscB.stop(now + 0.58);
+    } else if (kind === 'glitch') {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.16);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(920, now);
+      lp.frequency.exponentialRampToValueAtTime(180, now + 0.16);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.08, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      osc.connect(lp).connect(g).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    }
+  }
+
+  // --- 10. Interactive Playback, Gaze Tracking, Transitions & Controls ---
+  let isAuto = true;
+  let autoT = 0.0;
+  let holdDot = 0;
+  let holdElapsed = 0.0;
+  let holdRot = 0.0;
+  let liveTime = 0.0;
+
+  let pointerTargetYaw = 0.0, pointerTargetPitch = 0.0;
+  let pointerYaw = 0.0, pointerPitch = 0.0, pointerBlend = 0.0;
+  let pointerTargetSquint = 0.0, pointerSquint = 0.0;
+  let lastPointerMs = -1e9, isPointerDown = false, downX = 0, downY = 0;
+
+  let fxBlinkAge = -1.0, pendingSwap = null;
+  let fxGlitchAge = -1.0, fxGlitchAmp = 0.0, fxShock = null;
+  let peekTimer = null;
+
+  function currentDotIndex() {
+    if (!isAuto) return holdDot;
+    const t = ((autoT % LOOP_DUR) + LOOP_DUR) % LOOP_DUR;
+    for (let i = 0; i < HUD_SEGMENTS.length; i++) {
+      if (t >= HUD_SEGMENTS[i].t0 && t < HUD_SEGMENTS[i].t1) return HUD_SEGMENTS[i].dot;
+    }
+    return 13;
+  }
+
+  function auraTintForDot(dotIdx) {
+    const modeMap = [0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9];
+    return themeForEyeMode(modeMap[dotIdx]).auraTint;
+  }
+
+  function triggerCleanPeek() {
+    if (!cleanMode || IS_WALLPAPER_ENV || IS_HEADLESS) return;
+    document.body.classList.add('clean-peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => document.body.classList.remove('clean-peek'), 2200);
+  }
+
+  function toggleCleanMode() {
+    if (IS_HEADLESS || IS_WALLPAPER_ENV) return;
+    cleanMode = !cleanMode;
+    document.body.classList.toggle('clean-mode', cleanMode);
+    if (cleanMode) triggerCleanPeek();
+    else document.body.classList.remove('clean-peek');
+    syncModePills();
+  }
+
+  function applyEyeSwap(dotIdx, pauseOnEye) {
+    const seg = EYES_14[dotIdx];
+    fxShock = { age: 0.0, tint: auraTintForDot(dotIdx) };
+
+    if (pauseOnEye) {
+      isAuto = false;
+      holdDot = dotIdx;
+      holdElapsed = 0.0;
+      holdRot = getTheta(seg.t0 + 0.16);
+    } else {
+      isAuto = true;
+      autoT = seg.t0 + 0.16;
+    }
+    syncModePills();
+  }
+
+  function jumpToEye(dotIdx, pauseOnEye) {
+    const safeDot = ((dotIdx % 14) + 14) % 14;
+    const prevDot = currentDotIndex();
+    if (pauseOnEye) {
+      if (isAuto) {
+        holdDot = prevDot;
+        holdElapsed = 1.2;
+        holdRot = getTheta(autoT);
+      }
+      isAuto = false;
+    } else {
+      isAuto = true;
+    }
+    syncModePills();
+    fxBlinkAge = 0.0;
+    fxGlitchAge = 0.0;
+    fxGlitchAmp = 0.92;
+    pendingSwap = { dot: safeDot, pause: pauseOnEye };
+    playOcularSfx('evolve', safeDot);
+  }
+
+  function resumeCycleAll() {
+    const dot = currentDotIndex();
+    isAuto = true;
+    autoT = EYES_14[dot].t0 + 0.20;
+    fxShock = { age: 0.0, tint: auraTintForDot(dot) };
+    syncModePills();
+    playOcularSfx('evolve', dot);
+  }
+
+  function replayAbility() {
+    const dot = currentDotIndex();
+    fxShock = { age: 0.0, tint: auraTintForDot(dot) };
+    if (isAuto) {
+      autoT = EYES_14[dot].t0 + 0.02;
+    } else {
+      holdElapsed = 0.0;
+    }
+    playOcularSfx('evolve', dot);
+  }
+
+  function triggerBlink() {
+    fxBlinkAge = 0.0;
+  }
+
+  function triggerGlitchBurst() {
+    const dot = currentDotIndex();
+    fxGlitchAge = 0.0;
+    fxGlitchAmp = 1.0;
+    fxShock = { age: 0.0, tint: auraTintForDot(dot) };
+    playOcularSfx('glitch', dot);
+  }
+
+  function toggleAutoHold() {
+    if (isAuto) {
+      const dot = currentDotIndex();
+      isAuto = false;
+      holdDot = dot;
+      holdElapsed = 1.2;
+      holdRot = getTheta(autoT);
+      syncModePills();
+    } else {
+      resumeCycleAll();
+    }
+  }
+
+  function interactiveBlinkEnv(age) {
+    if (age < 0 || age > 0.21) return 0.0;
+    if (age < 0.055) return easeInQuad(age / 0.055);
+    if (age <= 0.080) return 1.0;
+    return 1.0 - easeOutCubic((age - 0.080) / 0.130);
+  }
+
+  function updatePointerFromEvent(e) {
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+    const eyeYFrac = cleanMode ? 0.5 : (vw > vh ? 0.405 : 0.455);
+    const eyeX = vw * 0.5;
+    const eyeY = vh * eyeYFrac;
+    const normScale = Math.min(vw, vh) * 0.5;
+    const nx = (e.clientX - eyeX) / Math.max(1, normScale);
+    const ny = (e.clientY - eyeY) / Math.max(1, normScale);
+    pointerTargetYaw = clamp(nx * 0.48, -0.52, 0.52);
+    pointerTargetPitch = clamp(ny * 0.40, -0.34, 0.34);
+
+    const eyeRadiusPx = (vw > vh ? (0.90 / 2.55) * vh : 0.45 * vw);
+    const distPupil = Math.hypot((e.clientX - eyeX) / Math.max(1, eyeRadiusPx), (e.clientY - eyeY) / Math.max(1, eyeRadiusPx));
+    pointerTargetSquint = distPupil < 0.46 ? smoothstep(0.46, 0.12, distPupil) * 0.88 : 0.0;
+    lastPointerMs = performance.now();
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (IS_HEADLESS) return;
+    isPointerDown = true;
+    downX = e.clientX;
+    downY = e.clientY;
+    updatePointerFromEvent(e);
+    triggerCleanPeek();
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (IS_HEADLESS) return;
+    updatePointerFromEvent(e);
+    triggerCleanPeek();
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (IS_HEADLESS) return;
+    const wasDown = isPointerDown;
+    isPointerDown = false;
+    if (wasDown && e.target === canvas) {
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) < 10) {
+        jumpToEye((currentDotIndex() + 1) % 14, !isAuto);
+      }
+    }
+  });
+
+  window.addEventListener('pointercancel', () => { isPointerDown = false; });
+
+  pillCycleEl.addEventListener('click', (e) => { e.stopPropagation(); resumeCycleAll(); });
+  btnReplayEl.addEventListener('click', (e) => { e.stopPropagation(); replayAbility(); });
+  btnBlinkEl.addEventListener('click', (e) => { e.stopPropagation(); triggerBlink(); });
+  btnGlitchEl.addEventListener('click', (e) => { e.stopPropagation(); triggerGlitchBurst(); });
+  btnCleanEl.addEventListener('click', (e) => { e.stopPropagation(); toggleCleanMode(); });
+  btnShowUiEl.addEventListener('click', (e) => { e.stopPropagation(); toggleCleanMode(); });
+  btnSoundEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    soundOn = !soundOn;
+    if (soundOn) {
+      ensureAudio();
+      playOcularSfx('evolve', currentDotIndex());
+    }
+    syncModePills();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (IS_HEADLESS) return;
+    if (e.code === 'Space') { e.preventDefault(); toggleAutoHold(); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); jumpToEye((currentDotIndex() + 1) % 14, !isAuto); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); jumpToEye((currentDotIndex() + 13) % 14, !isAuto); }
+    else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); replayAbility(); }
+    else if (e.key === 'b' || e.key === 'B') { e.preventDefault(); triggerBlink(); }
+    else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); triggerGlitchBurst(); }
+    else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); toggleCleanMode(); }
+    else if (e.key === 'm' || e.key === 'M') {
+      e.preventDefault();
+      soundOn = !soundOn;
+      if (soundOn) { ensureAudio(); playOcularSfx('evolve', currentDotIndex()); }
+      syncModePills();
+    }
+  });
+
+  // --- 11. Boot & 60 FPS Loop ---
+  let lastRafMs = 0;
+  function tickLoop(nowMs) {
+    if (!lastRafMs) lastRafMs = nowMs;
+    const rawDt = Math.max(0.0, (nowMs - lastRafMs) / 1000);
+    const dt = Math.min(0.05, rawDt);
+    lastRafMs = nowMs;
+    liveTime += dt;
+
+    let fxBlink = 0.0;
+    if (fxBlinkAge >= 0.0) {
+      fxBlinkAge += rawDt;
+      if (pendingSwap && fxBlinkAge >= 0.058) {
+        applyEyeSwap(pendingSwap.dot, pendingSwap.pause);
+        pendingSwap = null;
+      }
+      fxBlink = interactiveBlinkEnv(fxBlinkAge);
+      if (fxBlinkAge > 0.22) fxBlinkAge = -1.0;
+    }
+
+    let fxGlitch = 0.0;
+    if (fxGlitchAge >= 0.0) {
+      fxGlitchAge += rawDt;
+      if (fxGlitchAge < 0.30) {
+        fxGlitch = fxGlitchAmp * Math.pow(1.0 - fxGlitchAge / 0.30, 1.6);
+      } else {
+        fxGlitchAge = -1.0;
+      }
+    }
+
+    if (fxShock) {
+      fxShock.age += rawDt;
+      if (fxShock.age >= 0.75) fxShock = null;
+    }
+
+    let st;
+    if (isAuto) {
+      autoT = (autoT + dt) % LOOP_DUR;
+      st = computeState(autoT);
+    } else {
+      holdElapsed += dt;
+      let holdSpeed = (holdDot === 6) ? 110.0 : (holdDot === 8) ? 95.0 : 140.0;
+      if ((holdDot === 1 || holdDot === 2 || holdDot === 3) && holdElapsed < 0.75) {
+        holdSpeed = mix(540.0, 155.0, easeInOutCubic(holdElapsed / 0.75));
+      }
+      holdRot += holdSpeed * DEG * dt;
+      st = computeHoldState(holdDot, holdElapsed, holdRot, liveTime);
+    }
+
+    const damp = 1.0 - Math.exp(-dt * 12.0);
+    pointerYaw += (pointerTargetYaw - pointerYaw) * damp;
+    pointerPitch += (pointerTargetPitch - pointerPitch) * damp;
+    pointerSquint += (pointerTargetSquint - pointerSquint) * (1.0 - Math.exp(-dt * 10.0));
+
+    const pointerIdle = (nowMs - lastPointerMs) / 1000.0;
+    const pointerActive = isPointerDown || pointerIdle < 2.0;
+    const targetBlend = pointerActive ? 1.0 : 0.0;
+    pointerBlend += (targetBlend - pointerBlend) * (1.0 - Math.exp(-dt * (pointerActive ? 12.0 : 3.5)));
+
+    st.yaw = mix(st.yaw, pointerYaw, pointerBlend);
+    st.pitch = mix(st.pitch, pointerPitch, pointerBlend);
+    st.squint = Math.max(st.squint, pointerSquint * pointerBlend);
+    st.blink = Math.max(st.blink, fxBlink);
+    st.glitch = Math.max(st.glitch, fxGlitch);
+
+    if (fxShock) {
+      st.activeShocks[1] = { age: fxShock.age, str: 1.0, tint: fxShock.tint };
+    }
+
+    renderState(st, false);
+    requestAnimationFrame(tickLoop);
+  }
+
+  const fontWaitMs = (IS_HEADLESS ? 4000 : (IS_WALLPAPER_ENV ? 250 : 900));
+  Promise.race([
+    document.fonts ? document.fonts.ready : Promise.resolve(),
+    new Promise(r => setTimeout(r, fontWaitMs))
+  ]).then(() => {
+    atlasTex = buildGlyphAtlasTexture();
+    syncModePills();
+    window.renderAt(0.0);
+    window.__ready = true;
+    if (!IS_HEADLESS) {
+      requestAnimationFrame(tickLoop);
+    }
+  });
+})();
+</script>
+</body>
+</html>

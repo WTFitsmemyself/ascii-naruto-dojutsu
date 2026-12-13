@@ -1,12 +1,61 @@
 # ascii-naruto-dojutsu
 
-All 14 iconic Naruto dōjutsu rendered in pure 7-bit ASCII at 60 fps inside standalone zero-dependency WebGL2 HTML files.
+All 14 iconic Naruto dōjutsu rendered in pure 7-bit ASCII at 60 fps by one shared WebGL2 engine, built into two self-contained HTML files.
 
 ![All 14 Naruto Eyes in Pure ASCII](preview.png)
+
+Upstream demo (built from the original, pre-refactor HTML files):
 
 - **1. Interactive Playground (`index.html`):** [https://deathaunter95.github.io/ascii-naruto-dojutsu/](https://deathaunter95.github.io/ascii-naruto-dojutsu/) — Pick and lock onto **any single eye** (`1-Tomoe` through `Rinne Sharingan`) or click **`⟳ Cycle All`**, replay signature awakening animations (`[REPLAY ABILITY]`), trigger blinks (`[BLINK]`) and RGB chromatic glitches (`[GLITCH]`), track with mouse/touch, toggle procedural WebAudio SFX, or hide all UI overlays (`H`).
 - **2. Clean Zero-UI Live Wallpaper (`wallpaper.html`):** [https://deathaunter95.github.io/ascii-naruto-dojutsu/wallpaper.html](https://deathaunter95.github.io/ascii-naruto-dojutsu/wallpaper.html) — **100% zero text overlays** and zero external font/network dependencies for **Lively Wallpaper** and **Wallpaper Engine**, complete with `LivelyProperties.json` native customization and `?eye=...` URL locking.
 - **Instagram Reel:** [@framekind.lab](https://www.instagram.com/reel/DgzVEdctds2/)
+
+## What changed from upstream
+
+Upstream [`deathaunter95/ascii-naruto-dojutsu`](https://github.com/deathaunter95/ascii-naruto-dojutsu)
+shipped two standalone HTML files with the whole renderer inlined in each, and the
+two copies had already drifted apart. This branch keeps the visual identity
+byte-for-byte and rebuilds the delivery around it:
+
+- one shared renderer (`src/graphics/Renderer.ts`) and one engine (`src/Engine.ts`)
+  behind both entries;
+- TypeScript, Vite, ESLint, Prettier and Playwright, including a pixel-parity test
+  against the pre-refactor HTML (`tests/fixtures/legacy/`), so "no visual change"
+  is measured rather than claimed;
+- quality profiles, WebGL context-loss recovery, hidden-tab suspension,
+  reduced-motion support and a real WebGL2 compatibility message;
+- Docker/Nginx deployment and GitHub Actions CI.
+
+Rendering itself — SDF scene, ASCII pass, bloom, composite — is unchanged; the
+shaders moved verbatim into `src/shaders/`.
+
+## Architecture
+
+```text
+src/
+├── sim.ts                 pure time -> render state math (14-eye table, no DOM/GL)
+├── Engine.ts              animation state machine, rAF loop, pointer + lifecycle
+├── graphics/Renderer.ts   WebGL2 programs, glyph atlas, render targets, passes
+├── shaders/               quad.vert + scene/ascii/bloom-extract/blur/composite
+├── app/playground.ts      HUD, eye pills, keyboard, SFX   (thin: DOM only)
+├── app/wallpaper.ts       Lively properties, click-to-evolve (thin: DOM only)
+├── config.ts              URL parameters shared by both entries
+├── audio.ts               procedural WebAudio SFX
+└── dom.ts                 WebGL2 probe + unsupported-browser message
+```
+
+`sim.ts` is a set of pure functions of `t`, so a frame can be computed at any
+timestamp; `?headless=1` uses that to lock a `1080×1920` render and expose
+`window.renderAt(t)` for deterministic captures.
+
+### Adding an eye mode
+
+1. Add a segment to `EYE_SEGMENTS` in `src/sim.ts` (timing, HUD text, accent
+   colours) — that array drives the cycle, the pill strip and the HUD.
+2. Handle its `uEyeMode` branch in `src/shaders/scene.frag.glsl`.
+3. If it needs ambient tint, extend `themeForEyeMode()`.
+4. Add the slug to `EYE_SLUGS` in `src/config.ts` so `?eye=<slug>` works.
+5. `npm test` — the 14-mode test asserts every mode renders and looks distinct.
 
 ## PC Live Wallpaper (Lively Wallpaper / Wallpaper Engine)
 
@@ -51,15 +100,58 @@ All 14 iconic Naruto dōjutsu rendered in pure 7-bit ASCII at 60 fps inside stan
 | `M` (`[SOUND: OFF/ON]`) | Toggle optional pure-JS procedural WebAudio ocular SFX (blink air, 55 Hz chakra pulse, chime) |
 | `H` (`[HIDE UI: H]`) | Fade out all UI overlays (move mouse to reveal faint `SHOW UI [H]` restore pill) |
 
+## Configuration
+
+| Parameter | Values | Meaning |
+| --- | --- | --- |
+| `?eye=` | slug or `0`–`13` | Lock one eye |
+| `?cycle=1` | flag | Ignore `?eye=` and cycle all 14 |
+| `?quality=` | `performance` / `balanced` / `ultra` | Render profile (default `balanced`) |
+| `?speed=` | `0.2`–`2.5` | Rotation speed multiplier |
+| `?track=0` | flag | Disable cursor gaze tracking |
+| `?click=0` | flag | Disable click-to-evolve |
+| `?headless=1` | flag | Lock `1080×1920`, no rAF, deterministic `window.renderAt(t)` |
+
+| Profile | Render scale | Blur iterations | Frame time* |
+| --- | ---: | ---: | ---: |
+| `performance` | 0.70 | 1 | 2.33 ms |
+| `balanced` | 1.00 | 2 | 4.70 ms |
+| `ultra` | 1.25 (capped at 2160 px) | 2 | 6.43 ms |
+
+\* `tests/e2e/perf.spec.ts`, 1080×1920, Chrome/ANGLE-Metal, median of 24 samples.
+Absolute numbers are machine-specific; the test enforces the profile *ratios* and
+that `ultra` stays inside a 60 fps budget.
+
 ## Run locally
 
-No build step and no `npm install`:
-
 ```bash
-open index.html
+npm ci
+npm run dev        # http://localhost:5173/index.html and /wallpaper.html
+npm run build      # -> dist/index.html + dist/wallpaper.html (+ Lively sidecars)
+npm test           # Playwright: parity, all 14 modes, lifecycle, perf
+npm run typecheck
+npm run lint
 ```
 
-Or double-click `index.html` (interactive playground) or `wallpaper.html` (zero-overlay wallpaper). Pass `?headless=1` to lock `1080×1920` and drive deterministic frames via `window.renderAt(t)`.
+`npm run build` inlines each entry into a single self-contained HTML file, so
+`dist/index.html` still opens from `file://` — the Lively requirement. The source
+`index.html`/`wallpaper.html` are now Vite entry points and must be served
+(`npm run dev`), not opened directly.
+
+## Docker
+
+```bash
+docker compose up -d --build      # http://localhost:8080/
+HTTP_PORT=9000 docker compose up -d --build
+docker compose ps
+docker compose down
+```
+
+The image builds the bundle in a Node stage and serves it from
+`nginxinc/nginx-unprivileged` on port 8080: unprivileged user, read-only root
+filesystem, all capabilities dropped, gzip on, HTML and `LivelyProperties.json`
+served `no-cache`. The container renders nothing — WebGL runs in the visitor's
+browser, so no GPU is needed on the host.
 
 ## License & disclaimer
 
